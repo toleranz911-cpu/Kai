@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Impressum – Gold-Sparplan Rechner</title>
+    <meta name="description" content="Impressum des Goldsparplanrechners – Angaben zum Betreiber und Kontakt." />
+    
+    <style>
+      :root {
+        --navy-bg: #070d18;
+        --navy-header: #0a1324;
+        --navy-card: #0f1c32;
+        --navy-card-border: #1a2c4c;
+        --navy-card-inner: #14233c;
+        --navy-input: #081222;
+        --navy-input-border: #284474;
+        --navy-hover: #1e3358;
+        
+        --gold-300: #fef08a;
+        --gold-400: #eab308;
+        --gold-500: #d4a32e;
+        --gold-600: #b8861e;
+        
+        --text-white: #f8fafc;
+        --text-sub: #cbd5e1;
+        --text-muted: #8da2c0;
+        
+        --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-display: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        background-color: var(--navy-bg);
+        color: var(--text-sub);
+        font-family: var(--font-sans);
+        font-size: 14.5px;
+        line-height: 1.65;
+        padding-bottom: 60px;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      h1, h2, h3, h4 {
+        font-family: var(--font-display);
+        color: var(--text-white);
+        font-weight: 700;
+      }
+
+      .container {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 0 20px;
+        width: 100%;
+      }
+
+      header {
+        background: var(--navy-header);
+        color: var(--text-white);
+        padding: 18px 0;
+        border-bottom: 1px solid var(--gold-600);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      }
+      .header-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+      .header-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: inherit;
+      }
+      .header-title:hover {
+        opacity: 0.95;
+      }
+
+      .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        background: rgba(212, 163, 46, 0.1);
+        border: 1px solid rgba(212, 163, 46, 0.35);
+        color: var(--gold-300);
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.2s ease;
+      }
+      .btn-back:hover {
+        background: rgba(212, 163, 46, 0.2);
+        border-color: var(--gold-400);
+        color: #ffffff;
+      }
+
+      main {
+        flex: 1;
+        margin-top: 32px;
+      }
+
+      .content-card {
+        background: var(--navy-card);
+        border: 1px solid var(--navy-card-border);
+        border-radius: 14px;
+        padding: 32px;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+      }
+
+      .page-title {
+        font-size: 26px;
+        margin-bottom: 24px;
+        color: var(--gold-400);
+        border-bottom: 1px solid var(--navy-card-border);
+        padding-bottom: 14px;
+      }
+
+      .section-block {
+        margin-bottom: 24px;
+      }
+      .section-block:last-child {
+        margin-bottom: 0;
+      }
+
+      .section-heading {
+        font-size: 17px;
+        color: var(--text-white);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .address-box {
+        background: var(--navy-card-inner);
+        border: 1px solid var(--navy-card-border);
+        border-radius: 8px;
+        padding: 16px 18px;
+        margin-top: 6px;
+        line-height: 1.6;
+        color: var(--text-white);
+      }
+
+      a.contact-link {
+        color: var(--gold-400);
+        text-decoration: none;
+        transition: color 0.18s ease;
+      }
+      a.contact-link:hover {
+        color: var(--gold-300);
+        text-decoration: underline;
+      }
+
+      /* Footer */
+      footer {
+        margin-top: 48px;
+        padding: 24px 0;
+        border-top: 1px solid var(--navy-card-border);
+        color: var(--text-muted);
+        font-size: 12.5px;
+        text-align: center;
+      }
+      .footer-nav {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        margin-top: 8px;
+      }
+      .footer-nav a {
+        color: var(--gold-400);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.18s ease;
+      }
+      .footer-nav a:hover {
+        color: var(--gold-300);
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container header-flex">
+        <a href="/" class="header-title">
+          <svg width="30" height="26" viewBox="0 0 38 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Goldbarren">
+            <defs>
+              <linearGradient id="goldTopGrad" x1="5" y1="9.5" x2="30" y2="17.5" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FDE68A"/>
+                <stop offset="35%" stop-color="#F59E0B"/>
+                <stop offset="70%" stop-color="#D97706"/>
+                <stop offset="100%" stop-color="#B45309"/>
+              </linearGradient>
+            </defs>
+            <path d="M 1 20 L 5 15 L 24 17.5 L 20 23.5 Z" fill="#92400E"/>
+            <path d="M 20 23.5 L 24 17.5 L 34 20 L 29 27 Z" fill="#B45309"/>
+            <path d="M 11.5 9.5 L 30 12.5 L 24 17.5 L 5 15 Z" fill="url(#goldTopGrad)" stroke="#F59E0B" stroke-width="0.5"/>
+          </svg>
+          <div>
+            <div style="font-size: 17px; font-weight: 700; color: var(--text-white); line-height: 1.2;">Gold-Sparplan Rechner</div>
+            <div style="font-size: 11px; color: var(--text-muted);">Neutraler Vergleich von zwei Sparplan-Modellen</div>
+          </div>
+        </a>
+        <a href="/" class="btn-back">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Zurück zum Rechner
+        </a>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="content-card">
+        <h1 class="page-title">Impressum</h1>
+
+        <div class="section-block">
+          <h2 class="section-heading">Angaben gemäß § 5 DDG</h2>
+          <div class="address-box">
+            <strong>Kai Püschmann</strong><br />
+            Paul-Jäkel-Straße 52A<br />
+            09113 Chemnitz<br />
+            Deutschland
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h2 class="section-heading">Kontakt</h2>
+          <div class="address-box">
+            E-Mail: <a href="mailto:kaipue33@gmail.com" class="contact-link">kaipue33@gmail.com</a>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h2 class="section-heading">Über dieses Projekt</h2>
+          <p style="margin-bottom: 10px;">
+            Der Goldsparplanrechner ist ein privates, kostenloses Projekt. Er dient dazu, Kosten und mögliche Ergebnisse von Goldsparplänen anhand individueller Eingaben und Annahmen zu vergleichen.
+          </p>
+          <p>
+            Es werden keine kostenpflichtigen Leistungen angeboten und keine Werbe- oder Affiliate-Einnahmen erzielt.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div>&copy; 2026 Gold-Sparplan Rechner – Privates, neutrales Informationsprojekt</div>
+        <div class="footer-nav">
+          <a href="/impressum.html">Impressum</a>
+          <span>&middot;</span>
+          <a href="/datenschutz.html">Datenschutzerklärung</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

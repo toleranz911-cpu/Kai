@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Datenschutzerklärung – Gold-Sparplan Rechner</title>
+    <meta name="description" content="Datenschutzerklärung des Goldsparplanrechners – Informationen zur Datenverarbeitung nach DSGVO." />
+    
+    <style>
+      :root {
+        --navy-bg: #070d18;
+        --navy-header: #0a1324;
+        --navy-card: #0f1c32;
+        --navy-card-border: #1a2c4c;
+        --navy-card-inner: #14233c;
+        --navy-input: #081222;
+        --navy-input-border: #284474;
+        --navy-hover: #1e3358;
+        
+        --gold-300: #fef08a;
+        --gold-400: #eab308;
+        --gold-500: #d4a32e;
+        --gold-600: #b8861e;
+        
+        --text-white: #f8fafc;
+        --text-sub: #cbd5e1;
+        --text-muted: #8da2c0;
+        
+        --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-display: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        background-color: var(--navy-bg);
+        color: var(--text-sub);
+        font-family: var(--font-sans);
+        font-size: 14.5px;
+        line-height: 1.65;
+        padding-bottom: 60px;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      h1, h2, h3, h4 {
+        font-family: var(--font-display);
+        color: var(--text-white);
+        font-weight: 700;
+      }
+
+      .container {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 0 20px;
+        width: 100%;
+      }
+
+      header {
+        background: var(--navy-header);
+        color: var(--text-white);
+        padding: 18px 0;
+        border-bottom: 1px solid var(--gold-600);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      }
+      .header-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+      .header-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: inherit;
+      }
+      .header-title:hover {
+        opacity: 0.95;
+      }
+
+      .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        background: rgba(212, 163, 46, 0.1);
+        border: 1px solid rgba(212, 163, 46, 0.35);
+        color: var(--gold-300);
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.2s ease;
+      }
+      .btn-back:hover {
+        background: rgba(212, 163, 46, 0.2);
+        border-color: var(--gold-400);
+        color: #ffffff;
+      }
+
+      main {
+        flex: 1;
+        margin-top: 32px;
+      }
+
+      .content-card {
+        background: var(--navy-card);
+        border: 1px solid var(--navy-card-border);
+        border-radius: 14px;
+        padding: 32px;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+      }
+
+      .page-title {
+        font-size: 26px;
+        margin-bottom: 6px;
+        color: var(--gold-400);
+      }
+      .stand-tag {
+        display: inline-block;
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-bottom: 24px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--navy-card-border);
+        width: 100%;
+        font-family: var(--font-mono);
+      }
+
+      .section-block {
+        margin-bottom: 24px;
+      }
+      .section-block:last-child {
+        margin-bottom: 0;
+      }
+
+      .section-heading {
+        font-size: 17px;
+        color: var(--text-white);
+        margin-bottom: 10px;
+        padding-top: 6px;
+      }
+
+      .info-box {
+        background: var(--navy-card-inner);
+        border: 1px solid var(--navy-card-border);
+        border-radius: 8px;
+        padding: 16px 18px;
+        margin: 10px 0;
+        line-height: 1.6;
+        color: var(--text-white);
+      }
+
+      ul.bullet-list {
+        margin: 10px 0 12px 20px;
+        list-style-type: disc;
+      }
+      ul.bullet-list li {
+        margin-bottom: 6px;
+        color: var(--text-sub);
+      }
+
+      a.ext-link {
+        color: var(--gold-400);
+        text-decoration: none;
+        word-break: break-all;
+        transition: color 0.18s ease;
+      }
+      a.ext-link:hover {
+        color: var(--gold-300);
+        text-decoration: underline;
+      }
+
+      /* Footer */
+      footer {
+        margin-top: 48px;
+        padding: 24px 0;
+        border-top: 1px solid var(--navy-card-border);
+        color: var(--text-muted);
+        font-size: 12.5px;
+        text-align: center;
+      }
+      .footer-nav {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        margin-top: 8px;
+      }
+      .footer-nav a {
+        color: var(--gold-400);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.18s ease;
+      }
+      .footer-nav a:hover {
+        color: var(--gold-300);
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container header-flex">
+        <a href="/" class="header-title">
+          <svg width="30" height="26" viewBox="0 0 38 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Goldbarren">
+            <defs>
+              <linearGradient id="goldTopGrad" x1="5" y1="9.5" x2="30" y2="17.5" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FDE68A"/>
+                <stop offset="35%" stop-color="#F59E0B"/>
+                <stop offset="70%" stop-color="#D97706"/>
+                <stop offset="100%" stop-color="#B45309"/>
+              </linearGradient>
+            </defs>
+            <path d="M 1 20 L 5 15 L 24 17.5 L 20 23.5 Z" fill="#92400E"/>
+            <path d="M 20 23.5 L 24 17.5 L 34 20 L 29 27 Z" fill="#B45309"/>
+            <path d="M 11.5 9.5 L 30 12.5 L 24 17.5 L 5 15 Z" fill="url(#goldTopGrad)" stroke="#F59E0B" stroke-width="0.5"/>
+          </svg>
+          <div>
+            <div style="font-size: 17px; font-weight: 700; color: var(--text-white); line-height: 1.2;">Gold-Sparplan Rechner</div>
+            <div style="font-size: 11px; color: var(--text-muted);">Neutraler Vergleich von zwei Sparplan-Modellen</div>
+          </div>
+        </a>
+        <a href="/" class="btn-back">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Zurück zum Rechner
+        </a>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="content-card">
+        <h1 class="page-title">Datenschutzerklärung</h1>
+        <div class="stand-tag">Stand: 15. Oktober 2026</div>
+
+        <!-- 1. Verantwortlicher -->
+        <div class="section-block">
+          <h2 class="section-heading">1. Verantwortlicher</h2>
+          <p>Verantwortlich für die Datenverarbeitung auf dieser Website ist:</p>
+          <div class="info-box">
+            <strong>Kai Püschmann</strong><br />
+            Paul-Jäkel-Straße 52A, 09113 Chemnitz<br />
+            E-Mail: <a href="mailto:kaipue33@gmail.com" class="ext-link">kaipue33@gmail.com</a>
+          </div>
+        </div>
+
+        <!-- 2. Allgemeine Hinweise zur Datenverarbeitung -->
+        <div class="section-block">
+          <h2 class="section-heading">2. Allgemeine Hinweise zur Datenverarbeitung</h2>
+          <p>
+            Der Goldsparplanrechner ist ein kostenloses, privat betriebenes Informations- und Berechnungsangebot. Er dient dazu, unterschiedliche Goldsparpläne anhand der eingegebenen Kosten und weiterer Annahmen rechnerisch zu vergleichen.
+          </p>
+          <p style="margin-top: 10px;">
+            Für die Nutzung des Rechners ist weder eine Registrierung noch die Angabe persönlicher Daten erforderlich. Deine Eingaben werden ausschließlich in deinem Browser verarbeitet. Sie werden nicht an meinen Server, nicht an Vercel und nicht an Dritte übermittelt und von mir nicht gespeichert. Eine Erhebung personenbezogener Daten zu Werbe- oder Profilbildungszwecken findet nicht statt.
+          </p>
+          <p style="margin-top: 10px;">
+            Schriften, Skripte und sonstige Inhalte werden beim Aufruf ausschließlich von dieser Website selbst ausgeliefert. Es werden keine Inhalte von Servern Dritter (zum Beispiel Schriftdienste oder Content-Delivery-Netzwerke) nachgeladen.
+          </p>
+          <p style="margin-top: 10px;">
+            Technisch bedingt werden beim Aufruf der Website dennoch Daten durch den Hosting-Anbieter verarbeitet (siehe Abschnitt 3).
+          </p>
+        </div>
+
+        <!-- 3. Hosting über Vercel -->
+        <div class="section-block">
+          <h2 class="section-heading">3. Hosting über Vercel</h2>
+          <p>
+            Diese Website wird über den Hosting-Dienst Vercel bereitgestellt. Anbieter ist: Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA.
+          </p>
+          <p style="margin-top: 10px;">
+            Beim Aufruf der Website werden technisch erforderliche Daten verarbeitet. Hierzu gehören insbesondere: IP-Adresse des aufrufenden Geräts, Datum und Uhrzeit des Zugriffs, aufgerufene Seiten und Ressourcen, Informationen zu Browser und Betriebssystem sowie technische Status- und Fehlerdaten.
+          </p>
+          <p style="margin-top: 10px;">
+            Die Funktion, mit der der aktuelle Goldkurs abgerufen wird (siehe Abschnitt 4), ist so eingerichtet, dass sie in der Region Frankfurt am Main (Deutschland) ausgeführt wird. Die statischen Inhalte der Website (zum Beispiel Seiten und Skripte) werden über das weltweite Auslieferungsnetz von Vercel bereitgestellt. Dabei kann deine IP-Adresse auch auf Servern außerhalb der EU verarbeitet werden, insbesondere in den USA.
+          </p>
+          <p style="margin-top: 10px;">
+            Die Verarbeitung ist erforderlich, um die Website auszuliefern, ihre Stabilität und Sicherheit zu gewährleisten sowie technische Fehler und missbräuchliche Zugriffe zu erkennen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt im sicheren und zuverlässigen Betrieb der Website.
+          </p>
+          <p style="margin-top: 10px;">
+            Vercel hat seinen Sitz in den USA. Vercel gibt an, unter dem EU-U.S. Data Privacy Framework zertifiziert zu sein. Für Übermittlungen in die USA stützt sich die Verarbeitung damit auf den Angemessenheitsbeschluss der EU-Kommission zu diesem Rahmenwerk (Art. 45 DSGVO).
+          </p>
+          <p style="margin-top: 10px;">
+            Weitere Informationen findest du in der Datenschutzerklärung von Vercel:<br />
+            <a href="https://vercel.com/legal/privacy-notice" target="_blank" rel="noopener noreferrer" class="ext-link">https://vercel.com/legal/privacy-notice</a>
+          </p>
+        </div>
+
+        <!-- 4. Abruf des aktuellen Goldkurses über Gold API -->
+        <div class="section-block">
+          <h2 class="section-heading">4. Abruf des aktuellen Goldkurses über Gold API</h2>
+          <p>
+            Für die Anzeige des aktuellen Gold-Referenzkurses ruft eine serverseitige Funktion dieser Website (ausgeführt bei Vercel) Kursdaten über die Schnittstelle von Gold API ab.
+          </p>
+          <div class="info-box">
+            <strong>Anbieter und Informationen zum Dienst:</strong> <a href="https://gold-api.com/" target="_blank" rel="noopener noreferrer" class="ext-link">https://gold-api.com/</a><br />
+            <strong>Datenschutzerklärung von Gold API:</strong> <a href="https://gold-api.com/privacy" target="_blank" rel="noopener noreferrer" class="ext-link">https://gold-api.com/privacy</a>
+          </div>
+          <p>
+            Dein Browser fragt dabei nur bei dieser Website an, nicht bei Gold API. Deine IP-Adresse und andere Daten deines Geräts werden nicht an Gold API weitergegeben. Gold API erhält ausschließlich die technischen Verbindungsdaten des Servers, von dem die Abfrage ausgeht, und keine Daten von dir.
+          </p>
+          <p style="margin-top: 10px;">
+            Die abgerufenen Kursdaten werden kurzzeitig zwischengespeichert, damit nicht bei jedem Aufruf eine neue Abfrage erfolgt. Ist der Abruf nicht möglich, verwendet der Rechner hinterlegte Ersatzwerte. Die Berechnungsergebnisse hängen von deinen Eingaben und den verwendeten Kursdaten ab.
+          </p>
+        </div>
+
+        <!-- 5. Berechnungen und PDF-Export -->
+        <div class="section-block">
+          <h2 class="section-heading">5. Berechnungen und PDF-Export</h2>
+          <p>
+            Die Berechnungen und der optionale PDF-Export finden vollständig in deinem Browser statt. Dabei werden keine Daten an Dritte übertragen. Deine Eingaben werden nicht verwendet, um Nutzerprofile zu erstellen oder personalisierte Werbung auszuspielen.
+          </p>
+        </div>
+
+        <!-- 6. Cookies, lokale Speicherung und Reichweitenmessung -->
+        <div class="section-block">
+          <h2 class="section-heading">6. Cookies, lokale Speicherung und Reichweitenmessung</h2>
+          <p>
+            Der Rechner setzt keine Cookies und legt keine Daten im lokalen Speicher deines Browsers ab. Es werden keine Analyse- oder Tracking-Dienste eingesetzt.
+          </p>
+        </div>
+
+        <!-- 7. Kontaktaufnahme per E-Mail -->
+        <div class="section-block">
+          <h2 class="section-heading">7. Kontaktaufnahme per E-Mail</h2>
+          <p>
+            Wenn du mir per E-Mail schreibst, verarbeite ich deine E-Mail-Adresse und den Inhalt deiner Nachricht, um deine Anfrage zu beantworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Beantwortung von Anfragen).
+          </p>
+          <p style="margin-top: 10px;">
+            Mein E-Mail-Postfach wird bei Google (Gmail) geführt. Anbieter für Nutzer im Europäischen Wirtschaftsraum ist die Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Die Verarbeitung kann auch durch die Google LLC in den USA erfolgen. Google LLC ist nach dem EU-U.S. Data Privacy Framework zertifiziert. Deine Nachricht wird dort verarbeitet.
+          </p>
+          <p style="margin-top: 10px;">
+            Deine Daten werden gelöscht, sobald die Anfrage erledigt ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.
+          </p>
+        </div>
+
+        <!-- 8. Empfänger und Datenübermittlungen -->
+        <div class="section-block">
+          <h2 class="section-heading">8. Empfänger und Datenübermittlungen</h2>
+          <p>
+            Empfänger personenbezogener Daten im Rahmen des Websitebetriebs ist Vercel (Hosting, siehe Abschnitt 3). Bei E-Mail-Kontakt wird deine Nachricht über Google (siehe Abschnitt 7) verarbeitet. Gold API erhält keine personenbezogenen Daten von Besuchern der Website (siehe Abschnitt 4). Zu möglichen Übermittlungen in die USA siehe die Abschnitte 3 und 7.
+          </p>
+        </div>
+
+        <!-- 9. Speicherdauer -->
+        <div class="section-block">
+          <h2 class="section-heading">9. Speicherdauer</h2>
+          <p>
+            Deine Eingaben in den Rechner werden von mir nicht gespeichert.
+          </p>
+          <p style="margin-top: 10px;">
+            Bei Vercel werden die Protokolle der Funktion (Laufzeit-Logs) in dem von mir genutzten kostenlosen Tarif nach Angaben von Vercel nur etwa eine Stunde vorgehalten. Darüber hinaus kann Vercel technische Verbindungsdaten zu Betriebs- und Sicherheitszwecken nach den eigenen Richtlinien länger verarbeiten. Darauf habe ich nur begrenzten Einfluss (siehe Datenschutzerklärung von Vercel).
+          </p>
+          <p style="margin-top: 10px;">
+            E-Mails werden gelöscht, sobald die Anfrage erledigt ist, soweit keine gesetzlichen Aufbewahrungspflichten bestehen.
+          </p>
+        </div>
+
+        <!-- 10. Deine Rechte -->
+        <div class="section-block">
+          <h2 class="section-heading">10. Deine Rechte</h2>
+          <p>Du hast im Rahmen der gesetzlichen Voraussetzungen insbesondere folgende Rechte:</p>
+          <ul class="bullet-list">
+            <li>Recht auf Auskunft über die dich betreffenden personenbezogenen Daten (Art. 15 DSGVO)</li>
+            <li>Recht auf Berichtigung unrichtiger Daten (Art. 16 DSGVO)</li>
+            <li>Recht auf Löschung (Art. 17 DSGVO)</li>
+            <li>Recht auf Einschränkung der Verarbeitung (Art. 18 DSGVO)</li>
+            <li>Recht auf Datenübertragbarkeit, soweit anwendbar (Art. 20 DSGVO)</li>
+            <li>Recht auf Widerspruch gegen eine Verarbeitung auf Grundlage berechtigter Interessen (Art. 21 DSGVO)</li>
+          </ul>
+          <p>
+            Zur Ausübung deiner Rechte kannst du dich an die in Abschnitt 1 genannte Stelle wenden.
+          </p>
+          <p style="margin-top: 10px;">
+            Du hast außerdem das Recht, dich bei einer Datenschutzaufsichtsbehörde zu beschweren (Art. 77 DSGVO). Für mich als Verantwortlichen mit Sitz in Sachsen ist die Sächsische Datenschutz- und Transparenzbeauftragte zuständig: <a href="https://www.datenschutz.sachsen.de" target="_blank" rel="noopener noreferrer" class="ext-link">https://www.datenschutz.sachsen.de</a>. Du kannst dich auch an die Aufsichtsbehörde an deinem Wohnort wenden.
+          </p>
+        </div>
+
+        <!-- 11. Datensicherheit -->
+        <div class="section-block">
+          <h2 class="section-heading">11. Datensicherheit</h2>
+          <p>
+            Die Website wird über eine verschlüsselte Verbindung (HTTPS) ausgeliefert. Ich bemühe mich, die Website und die damit verbundenen Datenverarbeitungen im Rahmen der technischen und organisatorischen Möglichkeiten sicher zu betreiben.
+          </p>
+        </div>
+
+        <!-- 12. Änderungen dieser Datenschutzerklärung -->
+        <div class="section-block">
+          <h2 class="section-heading">12. Änderungen dieser Datenschutzerklärung</h2>
+          <p>
+            Diese Datenschutzerklärung kann angepasst werden, wenn sich die Website, die eingesetzten Dienste oder die rechtlichen Anforderungen ändern. Es gilt die jeweils auf dieser Website veröffentlichte Fassung.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div>&copy; 2026 Gold-Sparplan Rechner – Privates, neutrales Informationsprojekt</div>
+        <div class="footer-nav">
+          <a href="/impressum.html">Impressum</a>
+          <span>&middot;</span>
+          <a href="/datenschutz.html">Datenschutzerklärung</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

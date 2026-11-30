@@ -1,0 +1,8 @@
+{
+  "name": "Goldsparplan-Rechner",
+  "description": "Vergleichs- und Analyse-Rechner für Goldsparpläne mit Berücksichtigung von Kosten, Agio und Wertentwicklung.",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

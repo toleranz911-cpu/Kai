@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Goldsparplan-Rechner: Kosten und Depotwert vergleichen</title>
+    <meta name="description" content="Vergleiche zwei Goldsparpläne mit Gebühren, Aufgeld und Lagerkosten. Berechne die mögliche Goldmenge und den Depotwert mit dem kostenlosen Online-Rechner." />
+    <meta property="og:title" content="Goldsparplan-Rechner: Kosten und Depotwert vergleichen" />
+    <meta property="og:description" content="Vergleiche zwei Goldsparpläne mit Gebühren, Aufgeld und Lagerkosten. Berechne die mögliche Goldmenge und den Depotwert mit dem kostenlosen Online-Rechner." />
+    
+    <!-- Lokale Bibliotheken -->
+    <script src="/vendor/chart.umd.js"></script>
+    <script src="/vendor/jspdf.umd.min.js"></script>
+    <script>
+      if (window.jspdf && window.jspdf.jsPDF) {
+        window.jsPDF = window.jspdf.jsPDF;
+      }
+    </script>
+    <script src="/vendor/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+      :root {
+        /* Dunkle edle Blaunuancen */
+        --navy-bg: #070d18;          /* Sehr dunkles, tiefes Edelblau für Seitenhintergrund */
+        --navy-header: #0a1324;      /* Dunkles Blau für Header */
+        --navy-card: #0f1c32;        /* Dunkles Blau für Inhaltskarten */
+        --navy-card-border: #1a2c4c; /* Feine Kontur der Karten */
+        --navy-card-inner: #14233c;  /* Leicht akzentuierter Bereich innerhalb der Karten */
+        --navy-input: #081222;       /* Deutlich abgesetzter, dunklerer Hintergrund für Eingabebereiche */
+        --navy-input-border: #284474;/* Klar sichtbarer, dezenter Rahmen für Eingabefelder */
+        --navy-input-hover: #385d9c; /* Dezentes Aufhellen beim Hover */
+        --navy-interactive: #172844; /* Interaktive Bereiche, Tabs, Selects */
+        --navy-hover: #1e3358;       /* Hover-Zustand für interaktive Flächen */
+        
+        /* Dezente, warme Gold-Akzente */
+        --gold-300: #fef08a;         /* Helles Gold für dezente Lichter */
+        --gold-400: #eab308;         /* Sanftes Gold */
+        --gold-500: #d4a32e;         /* Warmes, edles Akzentgold */
+        --gold-600: #b8861e;         /* Sattes Gold für Hover/Linien */
+        --gold-glow: rgba(212, 163, 46, 0.28); /* Dezenter Gold-Schimmer beim Fokus */
+        --gold-subtle: rgba(212, 163, 46, 0.08);
+
+        /* Neutrale Textfarben: Helles Weiß & Grau mit optimalem Kontrast */
+        --text-white: #f8fafc;       /* Haupttexte / Zahlen / Überschriften */
+        --text-sub: #cbd5e1;         /* Sekundärtexte / Beschriftungen */
+        --text-muted: #8da2c0;       /* Erläuterungen / Einheiten / Platzhalter */
+        --text-dim: #5c7294;         /* Sehr dezente Hilfstexte */
+
+        /* Abwärtskompatible Mapping-Variablen für bestehende Klassen & Skripte */
+        --slate-50: var(--navy-card-inner);
+        --slate-100: var(--navy-interactive);
+        --slate-200: var(--navy-card-border);
+        --slate-300: var(--navy-input-border);
+        --slate-400: var(--text-muted);
+        --slate-500: var(--text-muted);
+        --slate-600: var(--text-sub);
+        --slate-700: var(--text-white);
+        --slate-800: var(--text-white);
+        --slate-900: var(--text-white);
+
+        --amber-50: var(--gold-subtle);
+        --amber-100: rgba(212, 163, 46, 0.15);
+        --amber-300: #fde047;
+        --amber-400: var(--gold-400);
+        --amber-500: var(--gold-500);
+        --amber-600: var(--gold-600);
+        --amber-700: var(--gold-400);
+
+        --emerald-50: rgba(16, 185, 129, 0.08);
+        --emerald-600: #10b981;
+        --emerald-700: #34d399;
+
+        --rose-50: rgba(244, 63, 94, 0.08);
+        --rose-600: #fb7185;
+
+        /* Keine kräftigen Lila- oder Blautöne mehr: dezente, aufeinander abgestimmte Töne */
+        --purple-50: var(--navy-card-inner);
+        --purple-500: var(--gold-500);
+        --purple-700: var(--gold-400);
+        --purple-800: var(--gold-400);
+        --purple-900: var(--gold-300);
+
+        --blue-50: var(--navy-card-inner);
+        --blue-500: #7aa2dc;
+        --blue-700: #93c5fd;
+        --blue-800: #93c5fd;
+        --blue-900: #cbd5e1;
+
+        /* Lokale System-Schriften (DSGVO-konform ohne externe Server) */
+        --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-display: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        background-color: var(--navy-bg);
+        color: var(--text-sub);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        line-height: 1.5;
+        padding-bottom: 60px;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; color: var(--text-white); margin: 0; }
+      .container { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+      
+      header {
+        background: var(--navy-header);
+        color: var(--text-white);
+        padding: 20px 0;
+        border-bottom: 1px solid var(--gold-600);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      }
+      .header-flex { display: flex; flex-flow: row wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
+      .header-title { display: flex; align-items: flex-start; gap: 14px; flex: 1 1 640px; min-width: 280px; }
+      .header-title svg.gold-bar-icon { flex-shrink: 0; margin-top: 3px; filter: drop-shadow(0 2px 8px rgba(212, 163, 46, 0.4)); }
+      .header-subtitle { color: var(--text-sub); font-size: 12.5px; line-height: 1.55; margin-top: 6px; max-width: 820px; }
+      
+      .btn {
+        display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; 
+        border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; 
+        border: none; transition: all 0.15s ease; text-decoration: none;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #e5b338 0%, #c49424 100%);
+        color: #070d18;
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba(212, 163, 46, 0.25);
+      }
+      .btn-primary:hover {
+        background: linear-gradient(135deg, #f0c34d 0%, #d4a32e 100%);
+        box-shadow: 0 4px 12px rgba(212, 163, 46, 0.35);
+      }
+      .btn-secondary {
+        background: var(--navy-interactive);
+        color: var(--text-white);
+        border: 1px solid var(--navy-input-border);
+      }
+      .btn-secondary:hover {
+        background: var(--navy-hover);
+        border-color: var(--gold-600);
+        color: var(--gold-300);
+      }
+
+      .ticker {
+        background: #091222;
+        border-bottom: 1px solid var(--navy-card-border);
+        padding: 8px 0;
+        font-size: 11.5px;
+      }
+      .ticker-flex { display: flex; flex-flow: row wrap; justify-content: space-between; align-items: center; gap: 12px; }
+      .ticker-lbl { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text-sub); }
+      .pulse-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--emerald-600); animation: pulse 1.5s infinite; }
+      @keyframes pulse { 0% { opacity: 0.3; } 50% { opacity: 1; } 100% { opacity: 0.3; } }
+      .ticker-box {
+        display: flex;
+        gap: 12px;
+        background: var(--navy-input);
+        padding: 4px 10px;
+        border: 1px solid var(--navy-input-border);
+        border-radius: 6px;
+        font-family: var(--font-mono);
+        color: var(--text-white);
+      }
+      
+      .main-grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 20px; }
+      @media(min-width: 1024px) {
+        .main-grid { grid-template-columns: 480px 1fr; }
+      }
+      @media(min-width: 1280px) {
+        .main-grid { grid-template-columns: 520px 1fr; }
+      }
+      
+      .card {
+        background: var(--navy-card);
+        border: 1px solid var(--navy-card-border);
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        margin-bottom: 20px;
+      }
+      .card-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.35;
+        border-bottom: 1px solid var(--navy-card-border);
+        padding-bottom: 8px;
+        margin: 0 0 15px 0;
+        color: var(--gold-400);
+        letter-spacing: 0.01em;
+      }
+      
+      .form-group { margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+      .form-row-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+      .form-row-2col .form-group { margin-bottom: 0; }
+      @media (max-width: 480px) {
+        .form-row-2col { grid-template-columns: 1fr; gap: 12px; }
+      }
+
+      /* Grunddaten des Gold-Sparplans: Luftige horizontale Desktop-Anordnung */
+      .basic-params-main-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      @media (max-width: 1024px) {
+        .basic-params-main-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 14px;
+        }
+      }
+      @media (max-width: 600px) {
+        .basic-params-main-grid {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+      }
+
+      .basic-params-sub-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        border-top: 1px dashed var(--navy-card-border);
+        padding-top: 16px;
+        margin-top: 4px;
+        margin-bottom: 16px;
+      }
+      @media (max-width: 1024px) {
+        .basic-params-sub-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 14px;
+        }
+      }
+      @media (max-width: 640px) {
+        .basic-params-sub-grid {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+      }
+
+      .basic-params-summary-row {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 14px;
+        align-items: stretch;
+      }
+      @media (max-width: 768px) {
+        .basic-params-summary-row {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+      }
+      .form-label-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-white);
+        margin-bottom: 2px;
+        min-height: 18px;
+        line-height: 1.3;
+      }
+      
+      .input-with-unit {
+        display: flex;
+        align-items: stretch;
+        min-height: 44px;
+        height: 44px;
+        background: var(--navy-input);
+        border: 1.5px solid var(--navy-input-border);
+        border-radius: 8px;
+        overflow: hidden;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        margin-top: 5px;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(255, 255, 255, 0.03);
+      }
+      .input-with-unit:hover {
+        border-color: var(--navy-input-hover);
+        background: #0a1628;
+      }
+      .input-with-unit:focus-within {
+        border-color: var(--gold-500);
+        box-shadow: 0 0 0 3px var(--gold-glow), inset 0 2px 4px rgba(0, 0, 0, 0.25);
+        background: #0a1628;
+      }
+      .num-input {
+        width: 100%;
+        border: none;
+        outline: none;
+        padding: 10px 14px;
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 700;
+        color: #ffffff;
+        background: transparent;
+        letter-spacing: 0.3px;
+        line-height: 1.35;
+        -webkit-font-smoothing: antialiased;
+      }
+      .num-input::placeholder {
+        color: #5d759a;
+        font-weight: 500;
+      }
+      .input-unit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 14px;
+        background: #112038;
+        border-left: 1.5px solid var(--navy-input-border);
+        font-size: 12px;
+        font-weight: 600;
+        font-family: var(--font-sans);
+        color: #94a3b8;
+        letter-spacing: 0.25px;
+        white-space: nowrap;
+        user-select: none;
+        min-height: 44px;
+        transition: border-color 0.18s ease;
+      }
+      .input-with-unit:focus-within .input-unit {
+        border-left-color: rgba(212, 163, 46, 0.45);
+      }
+      .select-interval {
+        border: none;
+        border-left: 1.5px solid var(--navy-input-border);
+        background-color: #112038;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        appearance: none;
+        -webkit-appearance: none;
+        padding: 0 28px 0 12px;
+        font-size: 12px;
+        font-weight: 600;
+        font-family: var(--font-sans);
+        color: #cbd5e1;
+        outline: none;
+        cursor: pointer;
+        border-radius: 0;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        transition: background-color 0.18s ease, color 0.18s ease;
+      }
+      .select-interval:hover {
+        background-color: #172a48;
+        color: var(--gold-300);
+      }
+      .select-interval:focus {
+        background-color: #172a48;
+        color: #ffffff;
+        outline: none;
+      }
+      .select-interval option {
+        background: #0f1c32;
+        color: #ffffff;
+      }
+
+      .select-prov {
+        width: 100%;
+        min-height: 44px;
+        height: 44px;
+        padding: 10px 38px 10px 14px;
+        border: 1.5px solid var(--navy-input-border);
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13.5px;
+        font-family: var(--font-sans);
+        background-color: var(--navy-input);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        appearance: none;
+        -webkit-appearance: none;
+        color: #ffffff;
+        outline: none;
+        margin-top: 5px;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(255, 255, 255, 0.03);
+        cursor: pointer;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+      }
+      #s1-setup-fixed-group,
+      #s1-setup-group,
+      #s2-setup-fixed-group,
+      #s2-setup-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 0;
+      }
+      .select-prov:hover {
+        border-color: var(--navy-input-hover);
+        background-color: #0a1628;
+      }
+      .select-prov:focus {
+        border-color: var(--gold-500);
+        box-shadow: 0 0 0 3px var(--gold-glow), inset 0 2px 4px rgba(0, 0, 0, 0.25);
+        background-color: #0a1628;
+      }
+      .select-prov option {
+        background: #0f1c32;
+        color: #ffffff;
+        padding: 8px 10px;
+      }
+
+      /* Kompakte Hilfseingaben (z. B. Spreads aus Kursen) */
+      div[style*="repeat(3, minmax(0, 1fr))"] .input-with-unit {
+        min-height: 34px;
+        border-radius: 6px;
+      }
+      div[style*="repeat(3, minmax(0, 1fr))"] .input-with-unit .num-input {
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+      div[style*="repeat(3, minmax(0, 1fr))"] .input-with-unit .input-unit {
+        min-height: 34px;
+        padding: 0 6px;
+        font-size: 10px;
+      }
+
+      .input-hint {
+        font-size: 11px;
+        color: var(--text-muted);
+        margin-top: 5px;
+        display: flex;
+        justify-content: space-between;
+        line-height: 1.35;
+      }
+
+      .checklist-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 14px;
+      }
+      @media (min-width: 640px) { .checklist-grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (min-width: 1024px) { .checklist-grid { grid-template-columns: repeat(3, 1fr); } }
+      
+      .checklist-card {
+        background: var(--navy-card-inner);
+        border: 1px solid var(--navy-card-border);
+        border-radius: 10px;
+        padding: 14px 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        transition: all 0.15s ease;
+      }
+      .checklist-card:hover {
+        border-color: rgba(212, 163, 46, 0.4);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      }
+      .checklist-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        min-width: 24px;
+        border-radius: 6px;
+        background: rgba(212, 163, 46, 0.18);
+        border: 1px solid rgba(212, 163, 46, 0.35);
+        color: var(--gold-400);
+        font-weight: 700;
+        font-size: 11px;
+      }
+      .checklist-title { font-family: var(--font-display); font-weight: 700; font-size: 12.5px; line-height: 1.35; color: var(--text-white); margin: 0; padding: 0; display: inline; }
+      .checklist-text { font-size: 11px; color: var(--text-sub); line-height: 1.55; }
+
+      .checklist-details {
+        margin-top: auto;
+        padding-top: 4px;
+      }
+      .checklist-summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--gold-400);
+        background: rgba(212, 163, 46, 0.08);
+        border: 1px solid rgba(212, 163, 46, 0.22);
+        border-radius: 5px;
+        padding: 3px 8px;
+        user-select: none;
+        transition: all 0.15s ease;
+        list-style: none;
+      }
+      .checklist-summary::-webkit-details-marker {
+        display: none;
+      }
+      .checklist-summary:hover {
+        background: rgba(212, 163, 46, 0.16);
+        border-color: rgba(212, 163, 46, 0.4);
+      }
+      .checklist-summary .chevron-icon {
+        transition: transform 0.2s ease;
+      }
+      .checklist-details[open] .checklist-summary .chevron-icon {
+        transform: rotate(90deg);
+      }
+      .checklist-question {
+        margin-top: 6px;
+        padding: 8px 10px;
+        background: rgba(7, 14, 27, 0.65);
+        border-left: 2px solid var(--gold-400);
+        border-radius: 0 6px 6px 0;
+        font-size: 11px;
+        line-height: 1.5;
+        color: #cbd5e1;
+      }
+
+      .info-accordion {
+        background: rgba(8, 18, 34, 0.55);
+        border: 1px solid rgba(34, 58, 96, 0.7);
+        border-radius: 10px;
+        margin-bottom: 16px;
+        overflow: hidden;
+      }
+      .info-accordion-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 11px 14px;
+        cursor: pointer;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--gold-400);
+        background: rgba(212, 163, 46, 0.06);
+        user-select: none;
+        list-style: none;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+      .info-accordion-summary::-webkit-details-marker {
+        display: none;
+      }
+      .info-accordion-summary:hover {
+        background: rgba(212, 163, 46, 0.12);
+        color: var(--gold-300);
+      }
+      .info-accordion-summary .chevron-icon {
+        flex-shrink: 0;
+        transition: transform 0.2s ease;
+      }
+      .info-accordion[open] .info-accordion-summary {
+        border-bottom: 1px solid rgba(34, 58, 96, 0.65);
+      }
+      .info-accordion[open] .info-accordion-summary .chevron-icon {
+        transform: rotate(90deg);
+      }
+      .info-accordion-body {
+        padding: 14px;
+      }
+
+      .disclaimer-card {
+        background: var(--navy-card-inner);
+        border: 1px solid var(--navy-card-border);
+        border-left: 4px solid var(--gold-500);
+        border-radius: 10px;
+        padding: 16px;
+        margin-top: 16px;
+      }
+      .disclaimer-title { font-family: var(--font-display); font-size: 13px; font-weight: 700; line-height: 1.35; color: var(--text-white); margin: 0 0 6px 0; display: flex; align-items: center; gap: 8px; }
+      .disclaimer-body { font-size: 11px; color: var(--text-sub); line-height: 1.6; }
+      .disclaimer-body + .disclaimer-body { margin-top: 8px; }
+
+      .metal-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 4px;
+        background: var(--navy-input);
+        padding: 4px;
+        border-radius: 8px;
+        border: 1px solid var(--navy-input-border);
+      }
+      .metal-btn {
+        border: none;
+        padding: 6px 2px;
+        border-radius: 6px;
+        font-size: 10.5px;
+        font-weight: 600;
+        cursor: pointer;
+        background: transparent;
+        color: var(--text-muted);
+        text-align: center;
+        transition: all 0.15s ease;
+      }
+      .metal-btn.active {
+        background: var(--navy-interactive);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+        border: 1px solid var(--gold-600);
+        color: var(--text-white);
+      }
+      .metal-btn.active.gold {
+        color: var(--gold-300);
+        font-weight: 700;
+      }
+      .metal-btn.active.blue {
+        color: #93c5fd;
+        border-color: #4a6fa5;
+        font-weight: 700;
+      }
+
+      .notice-box {
+        font-size: 11px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        margin-top: 8px;
+        background: var(--navy-card-inner);
+        border: 1px solid var(--navy-card-border);
+        color: var(--text-sub);
+      }
+      .notice-box.zoll {
+        background: rgba(16, 185, 129, 0.08);
+        border-color: rgba(16, 185, 129, 0.25);
+        color: #34d399;
+      }
+
+      .fee-models-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        align-items: stretch;
+      }
+      @media(max-width: 860px) {
+        .fee-models-grid {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+      }
+      .slot-cfg-box {
+        border-radius: 12px;
+        padding: 18px 20px;
+        border: 1px solid var(--navy-card-border);
+        background: var(--navy-card-inner);
+        font-size: 11.5px;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        box-sizing: border-box;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      }
+      .slot-cfg-box.s1 {
+        border-top: 3.5px solid var(--gold-500);
+      }
+      .slot-cfg-box.s2 {
+        border-top: 3.5px solid #4a6fa5;
+      }
+      .slot-cfg-header {
+        font-weight: 700;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        letter-spacing: 0.03em;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--navy-card-border);
+        min-height: 28px;
+        box-sizing: border-box;
+      }
+      .slot-cfg-box.s1 .slot-cfg-header { color: var(--gold-400); }
+      .slot-cfg-box.s2 .slot-cfg-header { color: #93c5fd; }
+      
+      .fee-group-block {
+        background: rgba(8, 18, 34, 0.55);
+        border: 1px solid rgba(34, 58, 96, 0.5);
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        box-sizing: border-box;
+      }
+      .fee-group-block:last-child {
+        margin-bottom: 0;
+      }
+      .fee-group-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border-bottom: 1px solid rgba(34, 58, 96, 0.5);
+        padding-bottom: 5px;
+        margin-bottom: 2px;
+      }
+      .fee-group-header h3 {
+        font: inherit;
+        font-family: inherit;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: inherit;
+        margin: 0;
+        padding: 0;
+        display: inline;
+        line-height: inherit;
+      }
+      .slot-cfg-box.s1 .fee-group-header {
+        color: var(--gold-400);
+      }
+      .slot-cfg-box.s2 .fee-group-header {
+        color: #93c5fd;
+      }
+      .slot-cfg-box .form-label-flex {
+        min-height: 18px;
+        line-height: 1.35;
+      }
+      .slot-cfg-box .form-group {
+        margin-bottom: 0;
+      }
+      .price-calc-box {
+        background: rgba(7, 13, 24, 0.65);
+        border: 1px dashed rgba(40, 68, 116, 0.6);
+        border-radius: 8px;
+        padding: 9px 10px;
+        box-sizing: border-box;
+      }
+
+      .summary-cols { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 20px; }
+      @media(min-width: 768px) { .summary-cols { grid-template-columns: repeat(2, 1fr); } }
+      .summary-card {
+        background: var(--navy-card);
+        border: 1px solid var(--navy-card-border);
+        border-radius: 12px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 190px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+      }
+      .summary-card.s1 { border-top: 3px solid var(--gold-500); }
+      .summary-card.s2 { border-top: 3px solid #4a6fa5; }
+      
+      .summary-val {
+        font-family: var(--font-mono);
+        font-size: 21px;
+        font-weight: 700;
+        margin: 8px 0 4px 0;
+        color: var(--text-white);
+      }
+      .summary-metric {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        margin-top: 4px;
+        color: var(--text-muted);
+        border-top: 1px solid var(--navy-card-border);
+        padding-top: 3px;
+      }
+      .summary-metric strong {
+        color: var(--text-white);
+      }
+      
+      .chart-container { position: relative; height: 320px; width: 100%; }
+      
+      .table-wrapper {
+        overflow-x: auto;
+        border: 1px solid var(--navy-card-border);
+        border-radius: 8px;
+        margin-top: 12px;
+        background: var(--navy-card-inner);
+      }
+      table { width: 100%; border-collapse: collapse; text-align: left; font-size: 11.5px; }
+      th {
+        background: #0d192c;
+        padding: 10px;
+        font-weight: 700;
+        color: var(--text-white);
+        border-bottom: 1px solid var(--navy-card-border);
+      }
+      td {
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--navy-card-border);
+        color: var(--text-sub);
+      }
+      tr:last-child td { border-bottom: none; }
+      .font-bold { font-weight: 700; color: var(--text-white); }
+      .font-mono { font-family: var(--font-mono); }
+      .text-rose { color: var(--rose-600); }
+      .text-emerald { color: #34d399; }
+      .text-amber-700 { color: var(--gold-400); }
+      .bg-purple-sub { background: rgba(212, 163, 46, 0.03); }
+      .bg-blue-sub { background: rgba(74, 111, 165, 0.04); }
+      #hdr-tbl-s1 { color: var(--gold-400) !important; }
+      #hdr-tbl-s2 { color: #93c5fd !important; }
+      
+      .mr-1 { margin-right: 4px; }
+
+      /* Tooltip Components for Storage Fees & Info */
+      .info-tooltip-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+      }
+      .info-icon-btn {
+        background: var(--navy-interactive);
+        border: 1px solid var(--navy-input-border);
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        font-size: 9.5px;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+        line-height: 1;
+        transition: all 0.15s ease;
+        vertical-align: middle;
+      }
+      .info-icon-btn:hover,
+      .info-icon-btn:focus-visible,
+      .info-tooltip-wrap:hover .info-icon-btn,
+      .info-tooltip-wrap.active .info-icon-btn {
+        background: var(--gold-500);
+        border-color: var(--gold-600);
+        color: #070d18;
+      }
+      .info-tooltip-content {
+        visibility: hidden;
+        opacity: 0;
+        position: absolute;
+        bottom: calc(100% + 7px);
+        width: 270px;
+        max-width: 82vw;
+        background: #091322;
+        color: var(--text-white);
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 11px;
+        line-height: 1.45;
+        font-weight: 400;
+        text-align: left;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+        z-index: 1000;
+        transition: opacity 0.18s ease, visibility 0.18s ease, transform 0.18s ease;
+        transform: translateY(4px);
+        pointer-events: none;
+        white-space: normal;
+        border: 1px solid var(--navy-input-border);
+      }
+      .info-tooltip-content.align-left {
+        left: 0;
+        right: auto;
+      }
+      .info-tooltip-content.align-left::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 6px;
+        border-width: 5px;
+        border-style: solid;
+        border-color: #091322 transparent transparent transparent;
+      }
+      .info-tooltip-content.align-right {
+        right: 0;
+        left: auto;
+      }
+      .info-tooltip-content.align-right::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        right: 6px;
+        border-width: 5px;
+        border-style: solid;
+        border-color: #091322 transparent transparent transparent;
+      }
+      .info-tooltip-wrap:hover .info-tooltip-content,
+      .info-tooltip-wrap:focus-within .info-tooltip-content,
+      .info-tooltip-wrap.active .info-tooltip-content {
+        visibility: visible;
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+
+      /* Site Footer */
+      .site-footer {
+        margin-top: 40px;
+        padding: 24px 0 32px 0;
+        border-top: 1px solid var(--navy-card-border);
+        color: var(--text-muted);
+        font-size: 12px;
+      }
+      .footer-flex {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .footer-links {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .footer-link {
+        color: var(--gold-400);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.18s ease;
+      }
+      .footer-link:hover {
+        color: var(--gold-300);
+        text-decoration: underline;
+      }
+      .footer-sep {
+        color: var(--navy-input-border);
+        user-select: none;
+      }
+
+      @media print {
+        .no-print, .ticker, header button, #btn-refresh, #btn-pdf, button { display: none !important; }
+        body { background-color: white !important; color: black !important; padding-bottom: 0 !important; }
+        .main-grid { display: block !important; margin-top: 10px !important; }
+        .container { max-width: 100% !important; padding: 0 !important; width: 100% !important; }
+        header { background: white !important; color: black !important; border-bottom: 2px solid var(--amber-500) !important; padding: 10px 0 !important; }
+        .summary-cols { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
+        .card { border: 1px solid #cbd5e1 !important; background: white !important; color: black !important; box-shadow: none !important; page-break-inside: avoid; margin-bottom: 12px !important; }
+        .chart-container { height: auto !important; max-height: 250px !important; page-break-inside: avoid; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <div id="app-content">
+
+      <!-- Header Section -->
+      <header>
+        <div class="container header-flex">
+          <div class="header-title">
+            <svg class="gold-bar-icon" width="34" height="34" viewBox="0 0 38 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Goldbarren">
+              <defs>
+                <linearGradient id="goldTopGrad" x1="6" y1="9" x2="28" y2="18" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFF9DE"/>
+                  <stop offset="25%" stop-color="#FEE685"/>
+                  <stop offset="65%" stop-color="#F59E0B"/>
+                  <stop offset="100%" stop-color="#D97706"/>
+                </linearGradient>
+                <linearGradient id="goldFrontGrad" x1="14" y1="17" x2="14" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FBBF24"/>
+                  <stop offset="35%" stop-color="#E2950A"/>
+                  <stop offset="75%" stop-color="#B45309"/>
+                  <stop offset="100%" stop-color="#78350F"/>
+                </linearGradient>
+                <linearGradient id="goldSideGrad" x1="24" y1="13" x2="33" y2="25" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#C26A05"/>
+                  <stop offset="50%" stop-color="#92400E"/>
+                  <stop offset="100%" stop-color="#551E04"/>
+                </linearGradient>
+                <linearGradient id="goldSheenGrad" x1="8" y1="12" x2="23" y2="18" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+                  <stop offset="50%" stop-color="#FFFBEB" stop-opacity="0.4"/>
+                  <stop offset="100%" stop-color="#FDE047" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Weicher Schatten unter dem Goldbarren -->
+              <ellipse cx="19" cy="27.5" rx="15" ry="3.8" fill="rgba(0, 4, 12, 0.5)"/>
+
+              <!-- 3D Goldbarren Geometrie -->
+              <!-- Rechte Seitenfläche -->
+              <path d="M 24 17.5 L 30 12.5 L 34.5 19 L 26.5 25.5 Z" fill="url(#goldSideGrad)" stroke="#6b2907" stroke-width="0.5" stroke-linejoin="round"/>
+
+              <!-- Vorderfläche -->
+              <path d="M 5 15 L 24 17.5 L 26.5 25.5 L 3 22 Z" fill="url(#goldFrontGrad)" stroke="#92400E" stroke-width="0.5" stroke-linejoin="round"/>
+
+              <!-- Oberseite (Lichtkante) -->
+              <path d="M 11.5 9.5 L 30 12.5 L 24 17.5 L 5 15 Z" fill="url(#goldTopGrad)" stroke="#F59E0B" stroke-width="0.5" stroke-linejoin="round"/>
+
+              <!-- Eingeprägter Stempel & 999.9 Feinheitsangabe -->
+              <path d="M 10 12 L 23.5 14.2 L 20 16.5 L 7 14.3 Z" fill="none" stroke="rgba(146, 64, 14, 0.4)" stroke-width="0.55"/>
+              <text x="15.2" y="15.1" font-size="2.7" font-family="var(--font-mono)" font-weight="900" fill="#78350F" transform="rotate(7 15.2 15.1) skewX(-20)" text-anchor="middle" letter-spacing="0.6">999.9</text>
+
+              <!-- Spiegelnde Glanzkanten -->
+              <path d="M 5.3 15 L 23.8 17.5" stroke="url(#goldSheenGrad)" stroke-width="0.9" stroke-linecap="round"/>
+              <path d="M 5.3 15 L 11.5 9.5" stroke="rgba(255, 255, 255, 0.75)" stroke-width="0.8" stroke-linecap="round"/>
+              <circle cx="5.3" cy="15" r="0.65" fill="#FFFFFF"/>
+            </svg>
+            <div>
+              <h1 style="font-size: 20px; line-height: 1.25; margin: 0; color: var(--text-white);">Goldsparplan-Rechner: Kosten und Depotwert berechnen</h1>
+              <p class="header-subtitle">Mit diesem kostenlosen Goldsparplan-Rechner kannst du zwei Goldsparplan-Modelle vergleichen. Berücksichtige Gebühren, Aufgeld und Lagerkosten und berechne, wie sich deine monatlichen Sparraten auf die mögliche Goldmenge und den Depotwert auswirken.</p>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-shrink: 0; align-self: flex-start; margin-top: 2px;">
+            <button id="btn-refresh" class="btn btn-secondary" title="Aktualisiert die Goldkurse über Live-Marktdaten">
+              <span id="spinner" class="pulse-dot" style="animation: none;"></span> Goldkurs aktualisieren
+            </button>
+            <button id="btn-pdf" class="btn btn-primary">PDF Export</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Real-time market ticker -->
+      <div class="ticker no-print">
+        <div class="container ticker-flex">
+          <div class="ticker-lbl">
+            <span class="pulse-dot"></span>
+            <span>Gold-Referenzkurs Feingold:</span>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <div class="ticker-box"><span style="color:var(--amber-700)">Gold (Au 999,9):</span> <strong id="val-gold">120,93 €</strong> <span style="font-size: 10px; color: var(--slate-500);">/ g</span></div>
+          </div>
+          <div style="font-size: 9.5px; color: var(--slate-500); font-family: var(--font-mono);" id="ticker-time">
+            Live-Goldkurs: Gold API (XAU/EUR) · Aktualisiert um 11:33 Uhr
+          </div>
+        </div>
+      </div>
+
+      <!-- BEREICH 1: GRUNDDATEN DES GOLD-SPARPLANS (VOLLFLÄCHIGE DESKTOP-ANSICHT) -->
+      <div class="container no-print" style="margin-top: 16px;">
+        <div class="card" id="card-basic-parameters" style="margin-bottom: 20px;">
+          <h2 class="card-title">1. Grunddaten des Gold-Sparplans</h2>
+          <p style="font-size: 11.5px; color: var(--slate-600); margin-bottom: 16px;">
+            Trage hier deine monatliche Sparrate und die gewünschte Laufzeit ein. Die Ergebnisse für beide Modelle werden direkt berechnet.
+          </p>
+
+          <!-- Hidden elements for script compatibility -->
+          <input type="checkbox" id="toggle-anonymize" checked style="display: none;" onchange="toggleAnonymization()" />
+          <input type="checkbox" id="use-zoll" checked style="display: none;" />
+          <div id="tax-allowance-group" style="display: none;"></div>
+
+          <!-- Zeile 1: Die 4 Hauptparameter nebeneinander auf Desktop -->
+          <div class="basic-params-main-grid">
+            <!-- Sparrate -->
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label-flex" for="param-amount">
+                <span>Monatliche Sparrate</span>
+              </label>
+              <div class="input-with-unit">
+                <input type="number" id="param-amount" class="num-input" min="1" max="10000" step="5" value="50" placeholder="50" />
+                <span class="input-unit">€ / Monat</span>
+              </div>
+              <div class="input-hint"><span>Üblich: 50 € bis 500 €</span></div>
+              <span id="lbl-amount" style="display: none;">50 €</span>
+            </div>
+
+            <!-- Einmaleinzahlung -->
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label-flex" for="param-one-time">
+                <span>Einmalige Sonderzahlung</span>
+              </label>
+              <div class="input-with-unit">
+                <input type="number" id="param-one-time" class="num-input" min="0" max="100000" step="50" value="0" placeholder="0" />
+                <span class="input-unit">€ Start</span>
+              </div>
+              <div class="input-hint"><span>Optionales Startguthaben zu Beginn</span></div>
+              <span id="lbl-one-time" style="display: none;">0 €</span>
+            </div>
+
+            <!-- Laufzeit -->
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label-flex" for="param-years">
+                <span>Laufzeit des Sparplans</span>
+              </label>
+              <div class="input-with-unit">
+                <input type="number" id="param-years" class="num-input" min="1" max="50" step="1" value="20" placeholder="20" />
+                <span class="input-unit">Jahre</span>
+              </div>
+              <div class="input-hint"><span>Empfohlen: 5 bis 10 Jahre</span></div>
+              <span id="lbl-years" style="display: none;">20 Jahre</span>
+            </div>
+
+            <!-- Angenommene jährliche Goldpreisentwicklung -->
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label-flex" for="param-growth">
+                <span>Angenommene Wertsteigerung von Gold</span>
+              </label>
+              <div class="input-with-unit">
+                <input type="text" id="param-growth" class="num-input" inputmode="decimal" value="0" autocomplete="off" />
+                <span class="input-unit">% pro Jahr</span>
+              </div>
+              <div id="param-growth-error" style="display: block; color: #e11d48; font-size: 11px; font-weight: 500; margin-top: 4px; line-height: 1.3;">
+                Bitte gib eine angenommene jährliche Goldpreisentwicklung ein.
+              </div>
+              <div style="font-size: 10px; color: var(--slate-400); margin-top: 4px; line-height: 1.35;">
+                Rechenannahme, keine Garantie: Dieser Wert dient nur als Rechenbeispiel für die Simulation.
+              </div>
+              <span id="lbl-growth" style="display: none;">0,0% p.a.</span>
+            </div>
+          </div>
+
+          <!-- Zeile 2: Weitere allgemeine Einstellungen nebeneinander auf Desktop -->
+          <div class="basic-params-sub-grid">
+            <!-- Sparplan-Laufzeit & Start -->
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label-flex">
+                <span>Zeitraum des Sparplans</span>
+              </label>
+              <div class="input-with-unit" style="margin-top: 5px; padding: 0 14px; font-size: 13px; font-weight: 600; color: var(--text-white); background: var(--navy-input); display: flex; justify-content: space-between; align-items: center; border: 1.5px solid var(--navy-input-border); min-height: 44px; border-radius: 8px; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);">
+                <span style="color: var(--text-muted); font-size: 11.5px; font-weight: 500;">Startmonat:</span>
+                <span id="lbl-start-date" style="color: var(--gold-400); font-family: var(--font-mono); font-size: 13px; font-weight: 700;">--</span>
+              </div>
+              <div id="lbl-start-date-end" style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">
+                Endet im: --
+              </div>
+            </div>
+
+            <!-- Einzahlungsmodus -->
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label-flex">
+                <span>Zeitpunkt der monatlichen Einzahlung</span>
+              </label>
+              <div class="metal-grid" style="margin-top: 5px; min-height: 44px; height: 44px; padding: 3px; border: 1.5px solid var(--navy-input-border); box-sizing: border-box; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);">
+                <button id="btn-mode-anfang" type="button" class="metal-btn" style="height: 100%; display: flex; align-items: center; justify-content: center; padding: 0 4px; font-size: 11px;" onclick="setPaymentMode('anfang')">Monatsanfang (früher Kauf)</button>
+                <button id="btn-mode-ende" type="button" class="metal-btn active gold" style="height: 100%; display: flex; align-items: center; justify-content: center; padding: 0 4px; font-size: 11px;" onclick="setPaymentMode('ende')">Monatsende (späterer Kauf)</button>
+              </div>
+            </div>
+
+            <!-- Zins-Abrechnungsintervall -->
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label-flex">
+                <span>Berechnung des Wertzuwachses</span>
+              </label>
+              <select id="param-interest-interval" class="select-prov" onchange="setInterestInterval(this.value)">
+                <option value="monthly">Monatlich anteiliger Wertzuwachs</option>
+                <option value="yearly" selected>Jährlicher Wertzuwachs</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Gezahltes Gesamtkapital & Dynamische Zusammenfassung -->
+          <div class="basic-params-summary-row">
+            <div class="notice-box zoll" style="display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 12px; padding: 10px 16px; margin: 0; white-space: nowrap;">
+              <span>Eingezahltes Geld insgesamt:</span>
+              <span id="val-total-paid" class="font-mono" style="font-size: 14px; color: var(--text-white);">12.000 €</span>
+            </div>
+            <div class="notice-box" id="dynamic-simulation-summary" style="display: flex; align-items: center; margin: 0; font-size: 11px; line-height: 1.45; padding: 10px 14px; border-left: 4px solid var(--gold-500); background-color: var(--navy-card-inner); font-weight: 500; color: var(--text-sub);">
+              Bitte gib eine angenommene Wertsteigerung ein, um die Berechnung zu starten.
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- BEREICH 2: GEBÜHREN-PARAMETER DER MODELLE (VOLLFLÄCHIGE 2-SPALTEN DESKTOP-ANSICHT) -->
+      <div class="container no-print" style="margin-top: 0;">
+        <div class="card" id="card-fee-parameters" style="margin-bottom: 20px;">
+          <h2 class="card-title">2. Gebühren-Parameter der Modelle</h2>
+            <div style="font-size: 11px; color: var(--slate-600); margin-bottom: 14px; margin-top: -8px; line-height: 1.45;">
+              Trage hier die Kosten aus deinen Angeboten ein, um beide Modelle direkt zu vergleichen:
+            </div>
+            
+            <div class="fee-models-grid">
+              <!-- Modell 1 Spalte -->
+              <div class="slot-cfg-box s1">
+                <div class="slot-cfg-header">
+                  <span id="cfg-title-s1">MODELL 1</span>
+                  <span style="font-size: 9.5px; padding: 2px 7px; border-radius: 4px; background: rgba(212, 163, 46, 0.12); color: var(--gold-400); border: 1px solid rgba(212, 163, 46, 0.25); font-weight: 600;">Modell 1</span>
+                </div>
+                <div class="form-group" style="display: none;">
+                  <select id="s1-investment-type" class="select-prov"><option value="physical" selected>Physisches Edelmetall</option></select>
+                </div>
+
+                <!-- Gruppe 1: Abschlussgebühr & Ratenaufteilung -->
+                <div class="fee-group-block">
+                  <div class="fee-group-header">
+                    <h3>Einmalige Abschlussgebühr &amp; Ratenaufteilung</h3>
+                  </div>
+                  <div class="form-row-2col" style="margin-bottom: 0;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                      <label class="form-label-flex"><span>Art der Abschlussgebühr:</span></label>
+                      <select id="s1-setup-type" class="select-prov" onchange="updateSetupFieldsVisibility(1); recalculateAll();">
+                        <option value="fixed" selected>Fester Euro-Betrag (€)</option>
+                        <option value="percent">Prozentual von der Summe (%)</option>
+                      </select>
+                    </div>
+                    <div style="margin-bottom: 0;">
+                      <div id="s1-setup-fixed-group" class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label-flex"><span>Abschlussgebühr (€):</span></label>
+                        <div class="input-with-unit">
+                          <input type="number" id="s1-setup-fixed" class="num-input" min="0" max="10000" step="50" value="1600" />
+                          <span class="input-unit">€</span>
+                        </div>
+                      </div>
+                      <div id="s1-setup-group" class="form-group" style="margin-bottom: 0; display:none;">
+                        <label class="form-label-flex"><span>Abschlussgebühr (%):</span></label>
+                        <div class="input-with-unit">
+                          <input type="number" id="s1-setup" class="num-input" min="0" max="15" step="0.1" value="5.0" />
+                          <span class="input-unit">%</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group" id="s1-split-group" style="margin-bottom: 0;">
+                    <label class="form-label-flex">
+                      <span>Aufteilung der Monatsrate (solange Gebühr offen ist):</span>
+                    </label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                      <div>
+                        <span style="font-size: 10px; font-weight: 600; color: var(--slate-600); display: block; margin-bottom: 2px;">Für Abschlussgebühr</span>
+                        <div class="input-with-unit" style="margin-top: 0;" title="Anteil der monatlichen Rate, der zur Bezahlung der Abschlussgebühr verwendet wird">
+                          <input type="number" id="s1-split-fee" class="num-input" min="0" max="100" step="1" value="80" />
+                          <span class="input-unit">%</span>
+                        </div>
+                      </div>
+                      <div>
+                        <span style="font-size: 10px; font-weight: 600; color: var(--slate-600); display: block; margin-bottom: 2px;">Für Goldkauf</span>
+                        <div class="input-with-unit" style="margin-top: 0;" title="Anteil der monatlichen Rate, der tatsächlich in Gold investiert wird">
+                          <input type="number" id="s1-split-gold" class="num-input" min="0" max="100" step="1" value="20" />
+                          <span class="input-unit">%</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Gruppe 2: Handelsspannen (Spreads) -->
+                <div class="fee-group-block">
+                  <div class="fee-group-header">
+                    <h3>Handelsspannen beim Kauf und Verkauf</h3>
+                  </div>
+                  <div class="form-row-2col" style="margin-bottom: 0;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                      <label class="form-label-flex"><span>Einkaufsaufschlag (Aufgeld):</span></label>
+                      <div class="input-with-unit">
+                        <input type="number" id="s1-buy" class="num-input" min="0" max="60" step="0.01" value="18.00" />
+                        <span class="input-unit">%</span>
+                      </div>
+                      <span id="lbl-s1-buy" style="display:none;">18.00%</span>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                      <label class="form-label-flex"><span>Verkaufsabschlag:</span></label>
+                      <div class="input-with-unit">
+                        <input type="number" id="s1-sell" class="num-input" min="0" max="25" step="0.01" value="2.00" />
+                        <span class="input-unit">%</span>
+                      </div>
+                      <span id="lbl-s1-sell" style="display:none;">2.00%</span>
+                    </div>
+                  </div>
+
+                  <!-- Alternativvariante: Spreads aus Kursen berechnen (€/g) -->
+                  <div class="form-group price-calc-box" style="margin-bottom: 0;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                      <span style="font-size: 11px; font-weight: 600; color: var(--slate-700);">Alternative: Auf- und Abschlag aus Kursen berechnen (€/g)</span>
+                      <span style="font-size: 9px; font-weight: 500; color: var(--slate-500); background: var(--slate-200); padding: 1px 5px; border-radius: 4px;">falls % nicht im Vertrag steht</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;">
+                      <div>
+                        <label class="form-label-flex" style="font-size: 9.5px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" for="s1-price-buy" title="Verkaufspreis des Anbieters an dich">
+                          <span>Verkaufspreis <span style="font-weight: normal; color: var(--slate-500);">(des Anbieters)</span>:</span>
+                        </label>
+                        <div class="input-with-unit" style="margin-top: 0;">
+                          <input type="number" id="s1-price-buy" class="num-input" min="0" step="0.01" placeholder="z. B. 125,50" style="padding: 4px 4px; font-size: 11px; min-width: 0;" oninput="calculateSpreadsFromPrices(1)" />
+                          <span class="input-unit" style="font-size: 9px; padding: 0 3px;">€/g</span>
+                        </div>
+                      </div>
+                      <div>
+                        <label class="form-label-flex" style="font-size: 9.5px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" for="s1-price-sell" title="Rücknahmepreis bei Auszahlung an dich">
+                          <span>Rücknahmepreis <span style="font-weight: normal; color: var(--slate-500);">(bei Verkauf)</span>:</span>
+                        </label>
+                        <div class="input-with-unit" style="margin-top: 0;">
+                          <input type="number" id="s1-price-sell" class="num-input" min="0" step="0.01" placeholder="z. B. 115,00" style="padding: 4px 4px; font-size: 11px; min-width: 0;" oninput="calculateSpreadsFromPrices(1)" />
+                          <span class="input-unit" style="font-size: 9px; padding: 0 3px;">€/g</span>
+                        </div>
+                      </div>
+                      <div>
+                        <label class="form-label-flex" style="font-size: 9.5px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" for="s1-price-lbma" title="Reiner Gold-Referenzkurs">
+                          <span>Gold-Referenzkurs:</span>
+                        </label>
+                        <div class="input-with-unit" style="margin-top: 0;">
+                          <input type="number" id="s1-price-lbma" class="num-input" min="0" step="0.01" value="120.93" style="padding: 4px 4px; font-size: 11px; min-width: 0;" oninput="calculateSpreadsFromPrices(1)" />
+                          <span class="input-unit" style="font-size: 9px; padding: 0 3px;">€/g</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div id="s1-price-calc-hint" style="font-size: 9.5px; color: var(--slate-500); margin-top: 5px; line-height: 1.3;">
+                      Berechnet automatisch Aufschlag (%) und Abschlag (%) und überträgt sie in die Felder oben.
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Gruppe 3: Lagerung & Verwahrung -->
+                <div class="fee-group-block">
+                  <div class="fee-group-header">
+                    <h3>Lagerung &amp; Verwahrung</h3>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <div class="form-label-flex">
+                      <span style="display: inline-flex; align-items: center; gap: 4px;">
+                        <label for="s1-storage" style="cursor: pointer;">Lagerkosten:</label>
+                        <span class="info-tooltip-wrap">
+                          <button type="button" class="info-icon-btn" aria-label="Hilfe zu Lagerkosten">i</button>
+                          <span class="info-tooltip-content align-left">
+                            <strong style="color: var(--amber-400); display: block; margin-bottom: 4px; font-size: 11.5px;">Lagerkosten</strong>
+                            Gebühr des Anbieters für die sichere Tresorlagerung deines Goldes, berechnet für den gewählten Zeitraum.<br><br>
+                            <strong style="color: #cbd5e1;">Beispiele:</strong><br>
+                            • 0,50 % jährlich = 0,50 % vom Goldwert pro Jahr.<br>
+                            • 0,15 % quartalsweise = 0,15 % alle drei Monate.<br><br>
+                            <strong style="color: var(--amber-300);">Hinweis:</strong> Gib den Wert genau so ein, wie er im Vertrag für den Zeitraum angegeben ist.
+                          </span>
+                        </span>
+                      </span>
+                      <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: normal; color: var(--slate-500);">
+                        <span>Abrechnung</span>
+                        <span class="info-tooltip-wrap">
+                          <button type="button" class="info-icon-btn" aria-label="Hilfe zum Abrechnungsintervall">i</button>
+                          <span class="info-tooltip-content align-right">
+                            <strong style="color: var(--amber-400); display: block; margin-bottom: 4px; font-size: 11.5px;">Abrechnungszeitraum</strong>
+                            Legt fest, wie oft die Lagerkosten berechnet werden:<br><br>
+                            • monatlich (jeden Monat)<br>
+                            • quartalsweise (alle 3 Monate)<br>
+                            • jährlich (einmal im Jahr)
+                          </span>
+                        </span>
+                      </span>
+                    </div>
+                    <div class="input-with-unit">
+                      <input type="number" id="s1-storage" class="num-input" min="0" max="20" step="0.0001" value="0.50" />
+                      <span class="input-unit">%</span>
+                      <select id="s1-storage-interval" class="select-interval" onchange="changeStorageInterval(1)">
+                        <option value="monthly">monatlich</option>
+                        <option value="quarterly">quartalsweise</option>
+                        <option value="yearly" selected>jährlich</option>
+                      </select>
+                    </div>
+                    <span id="lbl-s1-storage" style="display:none;">0,50%</span>
+                  </div>
+
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <div class="form-label-flex">
+                      <span style="display: inline-flex; align-items: center; gap: 4px;">
+                        <label for="s1-min-storage" style="cursor: pointer;">Mindestlagerkosten:</label>
+                        <span class="info-tooltip-wrap">
+                          <button type="button" class="info-icon-btn" aria-label="Hilfe zu Mindestlagerkosten">i</button>
+                          <span class="info-tooltip-content align-left">
+                            <strong style="color: var(--amber-400); display: block; margin-bottom: 4px; font-size: 11.5px;">Mindestgebühr für Lagerung</strong>
+                            Manche Anbieter verlangen einen Mindestbetrag in Euro, falls die prozentualen Lagerkosten noch sehr gering sind.<br><br>
+                            <strong style="color: #cbd5e1;">Beispiel:</strong><br>
+                            Mindestens 30 € pro Jahr: Ergeben 0,50 % nur 24 €, werden stattdessen 30 € berechnet.<br><br>
+                            Gibt es keine Mindestgebühr, trage einfach <strong>0 €</strong> ein.
+                          </span>
+                        </span>
+                      </span>
+                      <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: normal; color: var(--slate-500);">
+                        <span>Abrechnung</span>
+                        <span class="info-tooltip-wrap">
+                          <button type="button" class="info-icon-btn" aria-label="Hilfe zum Mindestlagerkosten-Abrechnungsintervall">i</button>
+                          <span class="info-tooltip-content align-right">
+                            <strong style="color: var(--amber-400); display: block; margin-bottom: 4px; font-size: 11.5px;">Zeitraum für Mindestbetrag</strong>
+                            Gibt an, ob die Mindestgebühr pro Monat, pro Quartal oder pro Jahr gilt.
+                          </span>
+                        </span>
+                      </span>
+                    </div>
+                    <div class="input-with-unit">
+                      <input type="number" id="s1-min-storage" class="num-input" min="0" max="10000" step="0.01" value="30.00" />
+                      <span class="input-unit">€</span>
+                      <select id="s1-min-storage-interval" class="select-interval" onchange="changeMinStorageInterval(1)">
+                        <option value="monthly">monatlich</option>
+                        <option value="quarterly">quartalsweise</option>
+                        <option value="yearly" selected>jährlich</option>
+                      </select>
+                    </div>
+                    <span id="lbl-s1-min-storage" style="display:none;">30,00 €</span>
+                  </div>
+
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <div class="form-label-flex">
+                      <span style="display: inline-flex; align-items: center; gap: 4px;">
+                        <span>Verrechnung der Lagerkosten:</span>
+                        <span class="info-tooltip-wrap">
+                          <button type="button" class="info-icon-btn" aria-label="Hilfe zur Verrechnung der Lagerkosten">i</button>
+                          <span class="info-tooltip-content align-left">
+                            <strong style="color: var(--amber-400); display: block; margin-bottom: 4px; font-size: 11.5px;">Art der Lagerkosten-Abrechnung</strong>
+                            • <strong>Vom Goldbestand abziehen:</strong> Fällige Lagerkosten werden jeweils zur Fälligkeit (vor dem Monatskauf) unter Berücksichtigung des Verkaufsabschlags direkt vom Goldbestand abgezogen.<br><br>
+                            • <strong>Zusätzlich abrechnen:</strong> Die Lagerkosten laufen separat in Euro auf (Goldbestand bleibt unverändert) und werden am Ende der Laufzeit vom Auszahlbetrag abgezogen.
+                          </span>
+                        </span>
+                      </span>
+                    </div>
+                    <div class="metal-grid" role="group" aria-label="Verrechnung der Lagerkosten Modell 1" style="margin-top: 5px; min-height: 40px; padding: 3px; border: 1.5px solid var(--navy-input-border); box-sizing: border-box; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);">
+                      <button id="s1-storage-mode-gold" type="button" class="metal-btn active gold" aria-pressed="true" style="height: 100%; min-height: 32px; display: flex; align-items: center; justify-content: center; padding: 4px 6px; font-size: 10.5px; line-height: 1.25;" onclick="setStorageBillingMode(1, 'gold')">Vom Goldbestand abziehen</button>
+                      <button id="s1-storage-mode-separate" type="button" class="metal-btn" aria-pressed="false" style="height: 100%; min-height: 32px; display: flex; align-items: center; justify-content: center; padding: 4px 6px; font-size: 10.5px; line-height: 1.25;" onclick="setStorageBillingMode(1, 'separate')">Zusätzlich abrechnen</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modell 2 Spalte -->
+              <div class="slot-cfg-box s2">
+                <div class="slot-cfg-header">
+                  <span id="cfg-title-s2">MODELL 2</span>
+                  <span style="font-size: 9.5px; padding: 2px 7px; border-radius: 4px; background: rgba(74, 111, 165, 0.15); color: #93c5fd; border: 1px solid rgba(74, 111, 165, 0.3); font-weight: 600;">Modell 2</span>
+                </div>
+                <div class="form-group" style="display: none;">
+                  <select id="s2-investment-type" class="select-prov"><option value="physical" selected>Physisches Edelmetall</option></select>
+                </div>
+
+                <!-- Gruppe 1: Abschlussgebühr & Ratenaufteilung -->
+                <div class="fee-group-block">
+                  <div class="fee-group-header">
+                    <h3>Einmalige Abschlussgebühr &amp; Ratenaufteilung</h3>
+                  </div>
+                  <div class="form-row-2col" style="margin-bottom: 0;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                      <label class="form-label-flex"><span>Art der Abschlussgebühr:</span></label>
+                      <select id="s2-setup-type" class="select-prov" onchange="updateSetupFieldsVisibility(2); recalculateAll();">
+                        <option value="fixed" selected>Fester Euro-Betrag (€)</option>
+                        <option value="percent">Prozentual von der Summe (%)</option>
+                      </select>
+                    </div>
+                    <div style="margin-bottom: 0;">
+                      <div id="s2-setup-fixed-group" class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label-flex"><span>Abschlussgebühr (€):</span></label>
+                        <div class="input-with-unit">
+                          <input type="number" id="s2-setup-fixed" class="num-input" min="0" max="10000" step="50" value="0" />
+                          <span class="input-unit">€</span>
+                        </div>
+                      </div>
+                      <div id="s2-setup-group" class="form-group" style="margin-bottom: 0; display:none;">
+                        <label class="form-label-flex"><span>Abschlussgebühr (%):</span></label>
+                        <div class="input-with-unit">
+                          <input type="number" id="s2-setup" class="num-input" min="0" max="15" step="0.1" value="0.0" />
+                          <span class="input-unit">%</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group" id="s2-split-group" style="margin-bottom: 0;">
+                    <label class="form-label-flex">
+                      <span>Aufteilung der Monatsrate (solange Gebühr offen ist):</span>
+                    </label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                      <div>
+                        <span style="font-size: 10px; font-weight: 600; color: var(--slate-600); display: block; margin-bottom: 2px;">Für Abschlussgebühr</span>
+                        <div class="input-with-unit" style="margin-top: 0;" title="Anteil der monatlichen Rate, der zur Bezahlung der Abschlussgebühr verwendet wird">
+                          <input type="number" id="s2-split-fee" class="num-input" min="0" max="100" step="1" value="80" />
+                          <span class="input-unit">%</span>
+                        </div>
+                      </div>
+                      <div>
+                        <span style="font-size: 10px; font-weight: 600; color: var(--slate-600); display: block; margin-bottom: 2px;">Für Goldkauf</span>
+                        <div class="input-with-unit" style="margin-top: 0;" title="Anteil der monatlichen Rate, der tatsächlich in Gold investiert wird">
+                          <input type="number" id="s2-split-gold" class="num-input" min="0" max="100" step="1" value="20" />
+                          <span class="input-unit">%</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Gruppe 2: Handelsspannen (Spreads) -->
+                <div class="fee-group-block">
+                  <div class="fee-group-header">
+                    <h3>Handelsspannen beim Kauf und Verkauf</h3>
+                  </div>
+                  <div class="form-row-2col" style="margin-bottom: 0;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                      <label class="form-label-flex"><span>Einkaufsaufschlag (Aufgeld):</span></label>
+                      <div class="input-with-unit">
+                        <input type="number" id="s2-buy" class="num-input" min="0" max="60" step="0.01" value="5.00" />
+                        <span class="input-unit">%</span>
+                      </div>
+                      <span id="lbl-s2-buy" style="display:none;">5.00%</span>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                      <label class="form-label-flex"><span>Verkaufsabschlag:</span></label>
+                      <div class="input-with-unit">
+                        <input type="number" id="s2-sell" class="num-input" min="0" max="25" step="0.01" value="2.00" />
+                        <span class="input-unit">%</span>
+                      </div>
+                      <span id="lbl-s2-sell" style="display:none;">2.00%</span>
+                    </div>
+                  </div>
+
+                  <!-- Alternativvariante: Spreads aus Kursen berechnen (€/g) -->
+                  <div class="form-group price-calc-box" style="margin-bottom: 0;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                      <span style="font-size: 11px; font-weight: 600; color: var(--slate-700);">Alternative: Auf- und Abschlag aus Kursen berechnen (€/g)</span>
+                      <span style="font-size: 9px; font-weight: 500; color: var(--slate-500); background: var(--slate-200); padding: 1px 5px; border-radius: 4px;">falls % nicht im Vertrag steht</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;">
+                      <div>
+                        <label class="form-label-flex" style="font-size: 9.5px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" for="s2-price-buy" title="Verkaufspreis des Anbieters an dich">
+                          <span>Verkaufspreis <span style="font-weight: normal; color: var(--slate-500);">(des Anbieters)</span>:</span>
+                        </label>
+                        <div class="input-with-unit" style="margin-top: 0;">
+                          <input type="number" id="s2-price-buy" class="num-input" min="0" step="0.01" placeholder="z. B. 125,50" style="padding: 4px 4px; font-size: 11px; min-width: 0;" oninput="calculateSpreadsFromPrices(2)" />
+                          <span class="input-unit" style="font-size: 9px; padding: 0 3px;">€/g</span>
+                        </div>
+                      </div>
+                      <div>
+                        <label class="form-label-flex" style="font-size: 9.5px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" for="s2-price-sell" title="Rücknahmepreis bei Auszahlung an dich">
+                          <span>Rücknahmepreis <span style="font-weight: normal; color: var(--slate-500);">(bei Verkauf)</span>:</span>
+                        </label>
+                        <div class="input-with-unit" style="margin-top: 0;">
+                          <input type="number" id="s2-price-sell" class="num-input" min="0" step="0.01" placeholder="z. B. 115,00" style="padding: 4px 4px; font-size: 11px; min-width: 0;" oninput="calculateSpreadsFromPrices(2)" />
+                          <span class="input-unit" style="font-size: 9px; padding: 0 3px;">€/g</span>
+                        </div>
+                      </div>
+                      <div>
+                        <label class="form-label-flex" style="font-size: 9.5px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" for="s2-price-lbma" title="Reiner Gold-Referenzkurs">
+                          <span>Gold-Referenzkurs:</span>
+                        </label>
+                        <div class="input-with-unit" style="margin-top: 0;">
+                          <input type="number" id="s2-price-lbma" class="num-input" min="0" step="0.01" value="120.93" style="padding: 4px 4px; font-size: 11px; min-width: 0;" oninput="calculateSpreadsFromPrices(2)" />
+                          <span class="input-unit" style="font-size: 9px; padding: 0 3px;">€/g</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div id="s2-price-calc-hint" style="font-size: 9.5px; color: var(--slate-500); margin-top: 5px; line-height: 1.3;">
+                      Berechnet automatisch Aufschlag (%) und Abschlag (%) und überträgt sie in die Felder oben.
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Gruppe 3: Lagerung & Verwahrung -->
+                <div class="fee-group-block">
+                  <div class="fee-group-header">
+                    <h3>Lagerung &amp; Verwahrung</h3>
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <div class="form-label-flex">
+                      <span style="display: inline-flex; align-items: center; gap: 4px;">
+                        <label for="s2-storage" style="cursor: pointer;">Lagerkosten:</label>
+                        <span class="info-tooltip-wrap">
+                          <button type="button" class="info-icon-btn" aria-label="Hilfe zu Lagerkosten">i</button>
+                          <span class="info-tooltip-content align-left">
+                            <strong style="color: var(--amber-400); display: block; margin-bottom: 4px; font-size: 11.5px;">Lagerkosten</strong>
+                            Gebühr des Anbieters für die sichere Tresorlagerung deines Goldes, berechnet für den gewählten Zeitraum.<br><br>
+                            <strong style="color: #cbd5e1;">Beispiele:</strong><br>
+                            • 0,50 % jährlich = 0,50 % vom Goldwert pro Jahr.<br>
+                            • 0,15 % quartalsweise = 0,15 % alle drei Monate.<br><br>
+                            <strong style="color: var(--amber-300);">Hinweis:</strong> Gib den Wert genau so ein, wie er im Vertrag für den Zeitraum angegeben ist.
+                          </span>
+                        </span>
+                      </span>
+                      <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: normal; color: var(--slate-500);">
+                        <span>Abrechnung</span>
+                        <span class="info-tooltip-wrap">
+                          <button type="button" class="info-icon-btn" aria-label="Hilfe zum Abrechnungsintervall">i</button>
+                          <span class="info-tooltip-content align-right">
+                            <strong style="color: var(--amber-400); display: block; margin-bottom: 4px; font-size: 11.5px;">Abrechnungszeitraum</strong>
+                            Legt fest, wie oft die Lagerkosten berechnet werden:<br><br>
+                            • monatlich (jeden Monat)<br>
+                            • quartalsweise (alle 3 Monate)<br>
+                            • jährlich (einmal im Jahr)
+                          </span>
+                        </span>
+                      </span>
+                    </div>
+                    <div class="input-with-unit">
+                      <input type="number" id="s2-storage" class="num-input" min="0" max="20" step="0.0001" value="0.15" />
+                      <span class="input-unit">%</span>
+                      <select id="s2-storage-interval" class="select-interval" onchange="changeStorageInterval(2)">
+                        <option value="monthly">monatlich</option>
+                        <option value="quarterly" selected>quartalsweise</option>
+                        <option value="yearly">jährlich</option>
+                      </select>
+                    </div>
+                    <span id="lbl-s2-storage" style="display:none;">0,150%</span>
+                  </div>
+
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <div class="form-label-flex">
+                      <span style="display: inline-flex; align-items: center; gap: 4px;">
+                        <label for="s2-min-storage" style="cursor: pointer;">Mindestlagerkosten:</label>
+                        <span class="info-tooltip-wrap">
+                          <button type="button" class="info-icon-btn" aria-label="Hilfe zu Mindestlagerkosten">i</button>
+                          <span class="info-tooltip-content align-left">
+                            <strong style="color: var(--amber-400); display: block; margin-bottom: 4px; font-size: 11.5px;">Mindestgebühr für Lagerung</strong>
+                            Manche Anbieter verlangen einen Mindestbetrag in Euro, falls die prozentualen Lagerkosten noch sehr gering sind.<br><br>
+                            <strong style="color: #cbd5e1;">Beispiel:</strong><br>
+                            Mindestens 30 € pro Jahr: Ergeben 0,50 % nur 24 €, werden stattdessen 30 € berechnet.<br><br>
+                            Gibt es keine Mindestgebühr, trage einfach <strong>0 €</strong> ein.
+                          </span>
+                        </span>
+                      </span>
+                      <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: normal; color: var(--slate-500);">
+                        <span>Abrechnung</span>
+                        <span class="info-tooltip-wrap">
+                          <button type="button" class="info-icon-btn" aria-label="Hilfe zum Mindestlagerkosten-Abrechnungsintervall">i</button>
+                          <span class="info-tooltip-content align-right">
+                            <strong style="color: var(--amber-400); display: block; margin-bottom: 4px; font-size: 11.5px;">Zeitraum für Mindestbetrag</strong>
+                            Gibt an, ob die Mindestgebühr pro Monat, pro Quartal oder pro Jahr gilt.
+                          </span>
+                        </span>
+                      </span>
+                    </div>
+                    <div class="input-with-unit">
+                      <input type="number" id="s2-min-storage" class="num-input" min="0" max="10000" step="0.01" value="0.00" />
+                      <span class="input-unit">€</span>
+                      <select id="s2-min-storage-interval" class="select-interval" onchange="changeMinStorageInterval(2)">
+                        <option value="monthly">monatlich</option>
+                        <option value="quarterly">quartalsweise</option>
+                        <option value="yearly" selected>jährlich</option>
+                      </select>
+                    </div>
+                    <span id="lbl-s2-min-storage" style="display:none;">0,00 €</span>
+                  </div>
+
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <div class="form-label-flex">
+                      <span style="display: inline-flex; align-items: center; gap: 4px;">
+                        <span>Verrechnung der Lagerkosten:</span>
+                        <span class="info-tooltip-wrap">
+                          <button type="button" class="info-icon-btn" aria-label="Hilfe zur Verrechnung der Lagerkosten">i</button>
+                          <span class="info-tooltip-content align-left">
+                            <strong style="color: var(--amber-400); display: block; margin-bottom: 4px; font-size: 11.5px;">Art der Lagerkosten-Abrechnung</strong>
+                            • <strong>Vom Goldbestand abziehen:</strong> Fällige Lagerkosten werden jeweils zur Fälligkeit (vor dem Monatskauf) unter Berücksichtigung des Verkaufsabschlags direkt vom Goldbestand abgezogen.<br><br>
+                            • <strong>Zusätzlich abrechnen:</strong> Die Lagerkosten laufen separat in Euro auf (Goldbestand bleibt unverändert) und werden am Ende der Laufzeit vom Auszahlbetrag abgezogen.
+                          </span>
+                        </span>
+                      </span>
+                    </div>
+                    <div class="metal-grid" role="group" aria-label="Verrechnung der Lagerkosten Modell 2" style="margin-top: 5px; min-height: 40px; padding: 3px; border: 1.5px solid var(--navy-input-border); box-sizing: border-box; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);">
+                      <button id="s2-storage-mode-gold" type="button" class="metal-btn" aria-pressed="false" style="height: 100%; min-height: 32px; display: flex; align-items: center; justify-content: center; padding: 4px 6px; font-size: 10.5px; line-height: 1.25;" onclick="setStorageBillingMode(2, 'gold')">Vom Goldbestand abziehen</button>
+                      <button id="s2-storage-mode-separate" type="button" class="metal-btn active blue" aria-pressed="true" style="height: 100%; min-height: 32px; display: flex; align-items: center; justify-content: center; padding: 4px 6px; font-size: 10.5px; line-height: 1.25;" onclick="setStorageBillingMode(2, 'separate')">Zusätzlich abrechnen</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. Allgemeiner Hinweis zur Lagerkostenberechnung -->
+            <div style="margin-top: 14px; padding: 10px 14px; background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; font-size: 11.5px; line-height: 1.55; color: var(--slate-600); display: flex; gap: 9px; align-items: flex-start;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px; stroke: var(--amber-600);" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <div>
+                <strong style="color: var(--slate-800); display: block; margin-bottom: 4px; font-size: 11.5px;">So werden die Lagerkosten berechnet:</strong>
+                <span>Die Lagerkosten fallen jeweils nach Ablauf des gewählten Abrechnungszeitraums an (maßgeblich ist der Depotwert vor dem jeweiligen Monatskauf). Deine monatliche Sparrate fließt wie gewohnt in die Tilgung der Gebühren und den Goldkauf.</span>
+                <ul style="margin: 6px 0 0 16px; padding: 0; list-style: disc;">
+                  <li style="margin-bottom: 2px;"><strong>Vom Goldbestand abziehen:</strong> Fällige Lagerkosten werden direkt zur Fälligkeit (unter Berücksichtigung des Verkaufsabschlags) vom vorhandenen Goldbestand abgezogen. Dadurch verringert sich die Goldmenge im Depot laufend.</li>
+                  <li><strong>Zusätzlich abrechnen:</strong> Die Lagerkosten fallen separat in Euro an, ohne den Goldbestand zu reduzieren, und werden gesammelt am Ende der Laufzeit vom Auszahlbetrag abgezogen.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      <!-- WORKSPACE: DASHBOARD & CALCULATIONS -->
+      <div class="container" style="margin-top: 0;">
+        <div>
+          
+          <!-- SUMMARY CARDS -->
+          <div class="summary-cols">
+            
+            <!-- Slot 1 -->
+            <div class="summary-card s1">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; border-bottom: 1px solid rgba(212, 163, 46, 0.25); padding-bottom: 6px;">
+                <h3 style="font-size: 12px; font-weight: 700; color: var(--gold-400); text-transform: uppercase; font-family: var(--font-mono); letter-spacing: 0.04em; margin: 0; padding: 0; display: inline; line-height: 1.2;">Modell 1</h3>
+                <span style="font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; background: rgba(212, 163, 46, 0.12); color: var(--gold-400); border: 1px solid rgba(212, 163, 46, 0.25);">Auszahlbetrag</span>
+              </div>
+              <div>
+                <div class="summary-val" id="sum-s1-val">0 €</div>
+                <div style="font-size: 11px; font-weight: 500;" id="sum-s1-profit">Gewinn: --</div>
+              </div>
+              <div>
+                <div class="summary-metric"><span>Goldbestand:</span><strong id="sum-s1-weight" class="font-mono">0,000 g</strong></div>
+                <div class="summary-metric">
+                  <span style="display: inline-flex; align-items: center; gap: 4px;">
+                    <span>Jährliche Rendite (IRR):</span>
+                    <span class="info-tooltip-wrap">
+                      <button type="button" class="info-icon-btn" aria-label="Hilfe zur jährlichen Rendite" style="width: 13px; height: 13px; font-size: 9px;">i</button>
+                      <span class="info-tooltip-content align-left">
+                        <strong style="color: var(--amber-400); display: block; margin-bottom: 4px; font-size: 11.5px;">Jährliche Rendite (IRR)</strong>
+                        Zeigt die jährliche Rendite unter Berücksichtigung der Ein- und Auszahlungen.
+                      </span>
+                    </span>
+                  </span>
+                  <strong id="sum-s1-irr" class="text-rose font-mono">0,0%</strong>
+                </div>
+                <div class="summary-metric">
+                  <span style="display: inline-flex; align-items: center; gap: 4px;">
+                    <span>Erforderlicher Goldpreisanstieg:</span>
+                    <span class="info-tooltip-wrap">
+                      <button type="button" class="info-icon-btn" aria-label="Hilfe zum erforderlichen Goldpreisanstieg" style="width: 13px; height: 13px; font-size: 9px;">i</button>
+                      <span class="info-tooltip-content align-left">
+                        <strong style="color: var(--amber-400); display: block; margin-bottom: 4px; font-size: 11.5px;">Erforderlicher Goldpreisanstieg</strong>
+                        Zeigt, um wie viel der Goldpreis steigen müsste, damit der Einkaufsaufschlag und der Verkaufsabschlag ausgeglichen werden.
+                      </span>
+                    </span>
+                  </span>
+                  <strong id="sum-s1-required-growth" class="font-mono" style="color: var(--amber-700)">0,0%</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slot 2 -->
+            <div class="summary-card s2">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; border-bottom: 1px solid rgba(74, 111, 165, 0.3); padding-bottom: 6px;">
+                <h3 style="font-size: 12px; font-weight: 700; color: #93c5fd; text-transform: uppercase; font-family: var(--font-mono); letter-spacing: 0.04em; margin: 0; padding: 0; display: inline; line-height: 1.2;">Modell 2</h3>
+                <span style="font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; background: rgba(74, 111, 165, 0.15); color: #93c5fd; border: 1px solid rgba(74, 111, 165, 0.3);">Auszahlbetrag</span>
+              </div>
+              <div>
+                <div class="summary-val" id="sum-s2-val">0 €</div>
+                <div style="font-size: 11px; font-weight: 500;" id="sum-s2-profit">Gewinn: --</div>
+              </div>
+              <div>
+                <div class="summary-metric"><span>Goldbestand:</span><strong id="sum-s2-weight" class="font-mono">0,000 g</strong></div>
+                <div class="summary-metric">
+                  <span style="display: inline-flex; align-items: center; gap: 4px;">
+                    <span>Jährliche Rendite (IRR):</span>
+                    <span class="info-tooltip-wrap">
+                      <button type="button" class="info-icon-btn" aria-label="Hilfe zur jährlichen Rendite" style="width: 13px; height: 13px; font-size: 9px;">i</button>
+                      <span class="info-tooltip-content align-right">
+                        <strong style="color: var(--amber-400); display: block; margin-bottom: 4px; font-size: 11.5px;">Jährliche Rendite (IRR)</strong>
+                        Zeigt die jährliche Rendite unter Berücksichtigung der Ein- und Auszahlungen.
+                      </span>
+                    </span>
+                  </span>
+                  <strong id="sum-s2-irr" class="text-rose font-mono">0,0%</strong>
+                </div>
+                <div class="summary-metric">
+                  <span style="display: inline-flex; align-items: center; gap: 4px;">
+                    <span>Erforderlicher Goldpreisanstieg:</span>
+                    <span class="info-tooltip-wrap">
+                      <button type="button" class="info-icon-btn" aria-label="Hilfe zum erforderlichen Goldpreisanstieg" style="width: 13px; height: 13px; font-size: 9px;">i</button>
+                      <span class="info-tooltip-content align-right">
+                        <strong style="color: var(--amber-400); display: block; margin-bottom: 4px; font-size: 11.5px;">Erforderlicher Goldpreisanstieg</strong>
+                        Zeigt, um wie viel der Goldpreis steigen müsste, damit der Einkaufsaufschlag und der Verkaufsabschlag ausgeglichen werden.
+                      </span>
+                    </span>
+                  </span>
+                  <strong id="sum-s2-required-growth" class="font-mono" style="color: var(--amber-700)">0,0%</strong>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- CHART -->
+          <div class="card">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1" style="stroke: var(--emerald-600)">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                <polyline points="17 6 23 6 23 12"/>
+              </svg>
+              Wertentwicklung im Zeitverlauf (Depotwert in Euro)
+            </h2>
+            <div class="chart-container">
+              <canvas id="timelineChartCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- COST TABLE -->
+          <div class="card">
+            <h2 class="card-title">Detaillierter Gebühren- &amp; Kostenvergleich</h2>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Vergleichspunkt</th>
+                    <th class="bg-purple-sub" id="hdr-tbl-s1" style="color: var(--gold-400);">Modell 1</th>
+                    <th class="bg-blue-sub" id="hdr-tbl-s2" style="color: #93c5fd;">Modell 2</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-bold">
+                      <span style="display: inline-flex; align-items: center; gap: 4px;">
+                        <span>Jährliche Rendite (IRR)</span>
+                        <span class="info-tooltip-wrap">
+                          <button type="button" class="info-icon-btn" aria-label="Hilfe zur jährlichen Rendite">i</button>
+                          <span class="info-tooltip-content align-left">
+                            <strong style="color: var(--amber-400); display: block; margin-bottom: 4px; font-size: 11.5px;">Jährliche Rendite (IRR)</strong>
+                            Zeigt die jährliche Rendite unter Berücksichtigung der Ein- und Auszahlungen.
+                          </span>
+                        </span>
+                      </span>
+                    </td>
+                    <td class="bg-purple-sub font-bold font-mono" id="td-irr-s1">--</td>
+                    <td class="bg-blue-sub font-bold font-mono" id="td-irr-s2">--</td>
+                  </tr>
+                  <tr>
+                    <td class="font-bold text-rose">Gesamtkosten über die Laufzeit</td>
+                    <td class="bg-purple-sub text-rose font-mono" id="td-fees-s1">--</td>
+                    <td class="bg-blue-sub text-rose font-mono" id="td-fees-s2">--</td>
+                  </tr>
+                  <tr>
+                    <td>— Einmalige Abschlussgebühr</td>
+                    <td class="bg-purple-sub font-mono" id="td-setup-s1">--</td>
+                    <td class="bg-blue-sub font-mono" id="td-setup-s2">--</td>
+                  </tr>
+                  <tr>
+                    <td>— Aufgeld beim Kauf (Einkaufs-Spread)</td>
+                    <td class="bg-purple-sub font-mono" id="td-buy-s1">--</td>
+                    <td class="bg-blue-sub font-mono" id="td-buy-s2">--</td>
+                  </tr>
+                  <tr>
+                    <td>— Laufende Lagergebühren</td>
+                    <td class="bg-purple-sub font-mono" id="td-storage-s1">--</td>
+                    <td class="bg-blue-sub font-mono" id="td-storage-s2">--</td>
+                  </tr>
+                  <tr>
+                    <td>— Abschlag beim Verkauf (Verkaufs-Spread)</td>
+                    <td class="bg-purple-sub font-mono" id="td-sell-s1">--</td>
+                    <td class="bg-blue-sub font-mono" id="td-sell-s2">--</td>
+                  </tr>
+                  <tr class="font-bold" style="background: var(--slate-100);">
+                    <td>Auszahlbetrag</td>
+                    <td class="bg-purple-sub font-mono font-bold" id="td-final-s1">--</td>
+                    <td class="bg-blue-sub font-mono font-bold" id="td-final-s2">--</td>
+                  </tr>
+                  <tr>
+                    <td class="font-bold">Gewinn insgesamt (Rendite)</td>
+                    <td class="bg-purple-sub font-mono font-bold" id="td-simple-s1">--</td>
+                    <td class="bg-blue-sub font-mono font-bold" id="td-simple-s2">--</td>
+                  </tr>
+                  <tr class="text-amber-700">
+                    <td class="font-bold" style="color: var(--amber-700);">
+                      <span style="display: inline-flex; align-items: center; gap: 4px;">
+                        <span>Erforderlicher Goldpreisanstieg (um Kosten auszugleichen)</span>
+                        <span class="info-tooltip-wrap">
+                          <button type="button" class="info-icon-btn" aria-label="Hilfe zum erforderlichen Goldpreisanstieg">i</button>
+                          <span class="info-tooltip-content align-left">
+                            <strong style="color: var(--amber-400); display: block; margin-bottom: 4px; font-size: 11.5px;">Erforderlicher Goldpreisanstieg</strong>
+                            Zeigt, um wie viel der Goldpreis steigen müsste, damit der Einkaufsaufschlag und der Verkaufsabschlag ausgeglichen werden.
+                          </span>
+                        </span>
+                      </span>
+                    </td>
+                    <td class="bg-purple-sub font-mono font-bold" style="color: var(--amber-700);" id="td-required-growth-s1">--</td>
+                    <td class="bg-blue-sub font-mono font-bold" style="color: var(--amber-700);" id="td-required-growth-s2">--</td>
+                  </tr>
+                  <tr>
+                    <td class="font-bold">Beispielhaftes Ziel für physische Auslieferung:</td>
+                    <td class="bg-purple-sub font-mono" id="td-delivery-limit-s1">--</td>
+                    <td class="bg-blue-sub font-mono" id="td-delivery-limit-s2">--</td>
+                  </tr>
+                  <tr>
+                    <td class="font-bold">Spardauer für beispielhaftes Ziel:</td>
+                    <td class="bg-purple-sub font-mono font-bold" id="td-delivery-time-s1">--</td>
+                    <td class="bg-blue-sub font-mono font-bold" id="td-delivery-time-s2">--</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- BERECHNUNGSDETAILS SIMULATION -->
+          <div class="card" id="card-sim-details" style="padding: 12px 16px; margin-top: 14px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none;" onclick="toggleDetailsSection('sim')">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--gold-500)">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                  <line x1="3" y1="9" x2="21" y2="9"/>
+                  <line x1="3" y1="15" x2="21" y2="15"/>
+                  <line x1="9" y1="3" x2="9" y2="21"/>
+                  <line x1="15" y1="3" x2="15" y2="21"/>
+                </svg>
+                <span style="font-weight: 700; font-size: 13px; color: var(--text-white);">Monatliche Berechnungsdetails anzeigen</span>
+                <span style="font-size: 11px; color: var(--text-muted);">(Jeden Monat einzeln nachvollziehen)</span>
+              </div>
+              <span id="sim-details-arrow" style="font-size: 12px; color: var(--text-muted); font-weight: bold;">▼</span>
+            </div>
+
+            <div id="sim-details-content" style="display: none; margin-top: 14px; border-top: 1px solid var(--navy-card-border); padding-top: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                <div style="display: inline-flex; border: 1px solid var(--navy-input-border); border-radius: 6px; overflow: hidden; background: var(--navy-interactive);">
+                  <button type="button" id="btn-tab-sim-m1" class="tab-btn-details" style="padding: 5px 12px; font-size: 11px; font-weight: 700; cursor: pointer; border: none; background: var(--navy-interactive); color: var(--gold-400);" onclick="switchDetailsModel('sim', 1)">Modell 1</button>
+                  <button type="button" id="btn-tab-sim-m2" class="tab-btn-details" style="padding: 5px 12px; font-size: 11px; font-weight: 600; cursor: pointer; border: none; background: transparent; color: var(--text-muted);" onclick="switchDetailsModel('sim', 2)">Modell 2</button>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <button type="button" onclick="exportDetailsCSV('sim')" style="display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; font-size: 11px; font-weight: 600; background: var(--navy-interactive); border: 1px solid var(--navy-input-border); border-radius: 6px; color: var(--text-white); cursor: pointer;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Tabelle als Excel/CSV herunterladen
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-wrapper" style="max-height: 480px; overflow-y: auto; overflow-x: auto; margin-top: 0; border: 1px solid var(--navy-card-border); border-radius: 6px;">
+                <table style="width: 100%; font-size: 11px; border-collapse: collapse; min-width: 950px;">
+                  <thead style="position: sticky; top: 0; background: #0c172a; z-index: 2; border-bottom: 2px solid var(--navy-card-border);">
+                    <tr>
+                      <th style="padding: 8px 6px; text-align: center; width: 60px;">Monat</th>
+                      <th style="padding: 8px 6px; text-align: right;">Sparrate</th>
+                      <th style="padding: 8px 6px; text-align: right;">Für Gebühr</th>
+                      <th style="padding: 8px 6px; text-align: right;">Lagerkosten</th>
+                      <th style="padding: 8px 6px; text-align: right; background: rgba(16, 185, 129, 0.08); color: #34d399;">Für Goldkauf</th>
+                      <th style="padding: 8px 6px; text-align: right;">Gold-Referenzkurs</th>
+                      <th style="padding: 8px 6px; text-align: right;">Aufgeld (%)</th>
+                      <th style="padding: 8px 6px; text-align: right; font-weight: 700;">Kaufpreis pro Gramm</th>
+                      <th style="padding: 8px 6px; text-align: right; background: rgba(212, 163, 46, 0.08); color: var(--gold-400); font-weight: 700;">Gekaufte Menge</th>
+                      <th style="padding: 8px 6px; text-align: right; font-weight: 700;">Goldbestand gesamt</th>
+                      <th style="padding: 8px 6px; text-align: right; font-weight: 700; background: rgba(74, 111, 165, 0.12); color: #93c5fd;">Wert nach Verkaufsabschlag (€)</th>
+                      <th style="padding: 8px 6px; text-align: right; color: var(--text-muted);">Offene Gebühr</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sim-details-tbody">
+                    <!-- Wird dynamisch mit den tatsächlichen Zwischenwerten befüllt -->
+                  </tbody>
+                </table>
+              </div>
+              <div style="font-size: 10.5px; color: var(--slate-500); margin-top: 8px; line-height: 1.4;">
+                Hinweis: Diese Tabelle zeigt die Entwicklung Monat für Monat mit allen Einzahlungen, Kosten und Goldmengen.
+              </div>
+            </div>
+          </div>
+
+          <!-- INFORMATION: WARUM SICH GOLDSPARPLÄNE SCHWER VERGLEICHEN LASSEN -->
+          <div class="card" id="card-comparison-complexity">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1" style="stroke: var(--gold-400); flex-shrink: 0;">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+              Warum sich Goldsparpläne schwer vergleichen lassen – und warum niedrige Kosten nicht alles sind
+            </h2>
+
+            <p style="font-size: 12.5px; color: var(--text-sub); line-height: 1.6; margin-bottom: 12px;">
+              Die Konditionen bei Goldsparplänen sind je nach Anbieter unterschiedlich aufgebaut und werden in verschiedenen Einheiten angegeben. Das macht einen direkten Vergleich schwierig. Während manche Anbieter auf eine einmalige Abschlussgebühr setzen, verzichten andere vollständig darauf, verlangen dafür jedoch höhere laufende Verwahrkosten oder einen größeren Aufschlag beim monatlichen Goldkauf.
+            </p>
+
+            <!-- Methodik-Infoblock -->
+            <div style="background: rgba(8, 18, 34, 0.55); border: 1px solid rgba(34, 58, 96, 0.65); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px;">
+              <div style="font-size: 12px; font-weight: 700; color: var(--text-white); margin-bottom: 6px;">
+                Marktrecherche (Stand: Oktober/November 2026) – Methodik &amp; Rechenannahmen
+              </div>
+              <p style="font-size: 12px; color: var(--text-sub); line-height: 1.55; margin: 0 0 8px 0;">
+                Es wurden 14 Anbieter angefragt (alle mit Testnote „Sehr gut“ in der Kategorie Preis), von denen <strong style="color: var(--text-white);">10 Anbieter vollständig auswertbare Tarifdaten</strong> lieferten (Stand: Oktober/November 2026).
+              </p>
+              <div style="font-size: 11.5px; color: var(--text-sub); line-height: 1.5; background: rgba(7, 13, 24, 0.65); border: 1px solid rgba(34, 58, 96, 0.55); border-radius: 7px; padding: 8px 10px;">
+                <strong style="color: var(--gold-300);">Parameter der Beispielrechnung:</strong> 50 € monatliche Sparrate · 20 Jahre Laufzeit (12.000 € Gesamteinzahlung) · 6 % angenommener Goldwertzuwachs p. a. · Startkurs 107,91 €/g · inklusive einmaliger Abschluss- bzw. Depotgebühren.
+              </div>
+            </div>
+
+            <!-- Hervorgehobene Erkenntnis -->
+            <div style="background: rgba(212, 163, 46, 0.08); border: 1px solid rgba(212, 163, 46, 0.3); border-left: 4px solid var(--gold-500); border-radius: 8px; padding: 11px 14px; margin-bottom: 14px; font-size: 12.5px; line-height: 1.55; color: var(--text-white);">
+              <strong style="color: var(--gold-300);">Wichtige Erkenntnis:</strong> Der Anbieter mit den niedrigsten Gesamtkosten generiert in der Praxis <strong>NICHT</strong> automatisch den höchsten Goldbestand, da Zeitpunkt und Art des Gebührenabzugs (z. B. einmalig zu Beginn, laufend auf jede Sparrate oder direkt vom Goldbestand) unterschiedlich stark wirken.
+            </div>
+
+            <!-- Ergebnis-Tabelle: Statistische Spanne über 10 reale Anbieter -->
+            <div class="table-wrapper" style="overflow-x: auto; margin-top: 8px; margin-bottom: 6px;">
+              <table style="width: 100%; border-collapse: collapse; min-width: 560px;">
+                <thead>
+                  <tr>
+                    <th style="padding: 10px 12px; font-size: 11px;">Kennzahl (nach 20 Jahren)</th>
+                    <th style="padding: 10px 12px; font-size: 11px; text-align: right; color: var(--text-sub);">Minimum (niedrigster Wert)</th>
+                    <th style="padding: 10px 12px; font-size: 11px; text-align: right; color: var(--gold-300); background: rgba(212, 163, 46, 0.14); border-left: 1px solid rgba(212, 163, 46, 0.3); border-right: 1px solid rgba(212, 163, 46, 0.3);">Marktdurchschnitt (10 Anbieter)</th>
+                    <th style="padding: 10px 12px; font-size: 11px; text-align: right; color: var(--text-sub);">Maximum (höchster Wert)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="padding: 10px 12px; font-weight: 600; color: var(--text-white);">Gesamtkosten</td>
+                    <td style="padding: 10px 12px; text-align: right; font-family: var(--font-mono); color: var(--text-sub);">rund 1.900 €</td>
+                    <td style="padding: 10px 12px; text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--gold-300); background: rgba(212, 163, 46, 0.08); border-left: 1px solid rgba(212, 163, 46, 0.22); border-right: 1px solid rgba(212, 163, 46, 0.22);">rund 2.800 €</td>
+                    <td style="padding: 10px 12px; text-align: right; font-family: var(--font-mono); color: var(--text-sub);">rund 5.100 €</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 10px 12px; font-weight: 600; color: var(--text-white);">Erreichter Goldbestand</td>
+                    <td style="padding: 10px 12px; text-align: right; font-family: var(--font-mono); color: var(--text-sub);">rund 51 g</td>
+                    <td style="padding: 10px 12px; text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--gold-300); background: rgba(212, 163, 46, 0.08); border-left: 1px solid rgba(212, 163, 46, 0.22); border-right: 1px solid rgba(212, 163, 46, 0.22);">rund 60 g</td>
+                    <td style="padding: 10px 12px; text-align: right; font-family: var(--font-mono); color: var(--text-sub);">rund 66 g</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="font-size: 11px; color: var(--text-muted); font-style: italic; line-height: 1.5; margin-top: 8px; margin-bottom: 16px;">
+              Eigene Marktrecherche auf Basis von 10 realen Anbietertarifen (Stand: Oktober/November 2026). Die Werte zeigen die Spanne (Minimum bis Maximum) über alle 10 untersuchten Tarife – niedrigste Kosten und höchster Goldbestand stammen dabei nicht vom selben Anbieter. Beispielrechnung mit 50 €/Monat, 20 Jahren Laufzeit, 107,91 €/g Startkurs und 6 % p. a. Wertentwicklung. Keine Anlageberatung oder Renditegarantie.
+            </div>
+
+            <!-- Einklappbares Accordion: Details zu den einzelnen Kostenbausteinen -->
+            <details class="info-accordion">
+              <summary class="info-accordion-summary">
+                <span>Details zu den einzelnen Kostenbausteinen anzeigen</span>
+                <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </summary>
+              <div class="info-accordion-body">
+                <p style="font-size: 12.5px; color: var(--text-sub); line-height: 1.6; margin: 0 0 12px 0;">
+                  Zu den typischen Kostenbestandteilen gehören <strong style="color: var(--text-white);">einmalige Abschluss- oder Einrichtungsgebühren</strong>, die entweder als fester Euro-Betrag oder prozentual von der Vertragssumme anfallen. Hinzu kommen die Handelsspannen: Der <strong style="color: var(--text-white);">Einkaufsaufschlag (Aufgeld)</strong> bezeichnet den Aufpreis auf den aktuellen Gold-Referenzkurs beim monatlichen Kauf, während der <strong style="color: var(--text-white);">Verkaufsabschlag</strong> den Abzug bei einer späteren Veräußerung beziffert. Der Aufschlag kann sich zudem je nach Produktform, Höhe der monatlichen Sparrate und Kaufzeitpunkt unterscheiden.
+                </p>
+                <p style="font-size: 12.5px; color: var(--text-sub); line-height: 1.6; margin: 0 0 12px 0;">
+                  Zusätzlich werden bei einigen Modellen Gebühren direkt von jeder monatlichen Sparrate prozentual abgezogen, etwa in Form einer laufenden <strong style="color: var(--text-white);">Bearbeitungs- oder Servicegebühr</strong>. Bei einer Sparrate von 50 € und einer Gebühr von 2 % fließen beispielsweise nur 49 € tatsächlich in den Goldkauf. Dieser Abzug wirkt rechnerisch ähnlich wie ein zusätzlicher Einkaufsaufschlag, wird im Vertrag jedoch oft an separater Stelle aufgeführt und daher beim Kostenvergleich leicht übersehen.
+                </p>
+                <p style="font-size: 12.5px; color: var(--text-sub); line-height: 1.6; margin: 0 0 12px 0;">
+                  Einen weiteren wichtigen Faktor bilden die laufenden <strong style="color: var(--text-white);">Lagerkosten</strong> für die Tresorverwahrung. Diese werden zumeist prozentual angegeben, unterscheiden sich jedoch stark im Abrechnungsintervall – beispielsweise monatlich, quartalsweise oder jährlich. Hinzu kommen bei einigen Modellen <strong style="color: var(--text-white);">Mindestlagerkosten in Euro</strong>, die sich insbesondere bei niedrigen Depotwerten spürbar auf das Gesamtergebnis auswirken können.
+                </p>
+                <p style="font-size: 12.5px; color: var(--text-sub); line-height: 1.6; margin: 0;">
+                  Auch die <strong style="color: var(--text-white);">Art der Abrechnung</strong> variiert: Während einige Anbieter die Lagergebühren direkt mit dem vorhandenen Goldbestand verrechnen – wodurch sich die physische Grammzahl im Depot schrittweise verringert –, stellen andere Anbieter die Kosten separat in Euro in Rechnung oder ziehen sie vom Verrechnungskonto ein, sodass der physische Goldbestand unberührt bleibt. Die reine Prozentangabe der Lagerkosten reicht deshalb allein nicht aus, um die tatsächliche Auswirkung auf den Vermögensaufbau vollständig zu beurteilen.
+                </p>
+              </div>
+            </details>
+
+            <h3 style="font-size: 14px; font-weight: 700; color: var(--text-white); margin: 0 0 8px 0; display: flex; align-items: center; gap: 6px;">
+              So hilft dir der Rechner
+            </h3>
+            <p style="font-size: 12.5px; color: var(--text-sub); line-height: 1.6; margin-bottom: 0;">
+              Wie die Marktrecherche mit Spannen von rund 1.900 € bis 5.100 € bei den Gesamtkosten bzw. rund 51 g bis 66 g beim erreichten Goldbestand zeigt, entscheidet nicht eine einzelne Gebühr über das Ergebnis, sondern das Zusammenspiel aus Höhe, Zeitpunkt und Verrechnungsart aller Kosten. Genau deshalb berechnet dieser Rechner für jedes Modell sowohl die gesamten Gebühren in Euro als auch den tatsächlich aufgebauten Goldbestand in Gramm und den Auszahlbetrag. So kannst du zwei konkrete Angebote anhand deiner persönlichen Sparrate und Laufzeit objektiv miteinander vergleichen.
+            </p>
+          </div>
+
+          <!-- ANLEGER-CHECKLISTE -->
+          <div class="card" id="anleger-checklist-card">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="mr-1" style="stroke: var(--amber-600)">
+                <path d="M9 11l3 3L22 4"/>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+              3. Anleger-Checkliste für Goldsparpläne
+            </h2>
+            <p style="font-size: 11.5px; color: var(--slate-600); margin-bottom: 8px;">
+              Kernkriterien vor Abschluss eines Sparplans:
+            </p>
+
+            <div class="checklist-grid">
+              <div class="checklist-card">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="checklist-badge">1</span>
+                  <h3 class="checklist-title">Eigentumsform &amp; Insolvenzschutz</h3>
+                </div>
+                <p class="checklist-text">Entscheidend ist, ob du tatsächlich Eigentum am erworbenen Gold erhältst oder lediglich einen Anspruch gegen den Anbieter hast. Bei echtem Eigentum kann das Gold im Insolvenzfall anders behandelt werden als eine gewöhnliche Forderung. Maßgeblich sind die vertragliche Eigentumsregelung und die tatsächliche Verwahrung.</p>
+                <details class="checklist-details">
+                  <summary class="checklist-summary">
+                    <svg class="chevron-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    <span>Worauf achten?</span>
+                  </summary>
+                  <div class="checklist-question">
+                    „Bin ich rechtlicher Eigentümer des Goldes? Wie wird mein Bestand nachgewiesen und im Insolvenzfall geschützt?“
+                  </div>
+                </details>
+              </div>
+
+              <div class="checklist-card">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="checklist-badge">2</span>
+                  <h3 class="checklist-title">Abschluss- &amp; Einrichtungsgebühren</h3>
+                </div>
+                <p class="checklist-text">Einmalige Gebühren können einen erheblichen Teil der ersten Einzahlungen aufzehren. Wird die Gebühr über die Sparrate abbezahlt, steht dieser Anteil zunächst nicht für den Goldkauf zur Verfügung. Je höher die Gebühr und je niedriger die monatliche Sparrate, desto länger kann der Aufbau eines nennenswerten Goldbestands dauern.</p>
+                <details class="checklist-details">
+                  <summary class="checklist-summary">
+                    <svg class="chevron-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    <span>Worauf achten?</span>
+                  </summary>
+                  <div class="checklist-question">
+                    „Wie hoch sind sämtliche einmaligen Gebühren, wann werden sie fällig und welcher Anteil meiner monatlichen Rate fließt tatsächlich in den Goldkauf?“
+                  </div>
+                </details>
+              </div>
+
+              <div class="checklist-card">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="checklist-badge">3</span>
+                  <h3 class="checklist-title">Handelsspanne (Spread)</h3>
+                </div>
+                <p class="checklist-text">Beim Kauf von Anlagegold liegt der Kaufpreis üblicherweise über dem Referenzkurs. Beim Verkauf erhältst du häufig weniger als den Referenzkurs. Einkaufsaufschlag und Verkaufsabschlag belasten gemeinsam das Ergebnis. Der Goldkurs muss daher zunächst ausreichend steigen, damit diese Kosten ausgeglichen werden.</p>
+                <details class="checklist-details">
+                  <summary class="checklist-summary">
+                    <svg class="chevron-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    <span>Worauf achten?</span>
+                  </summary>
+                  <div class="checklist-question">
+                    „Wie hoch sind Kaufpreis und Rückkaufpreis im Vergleich zum Referenzkurs? Wie unterscheiden sich die Konditionen bei kleinen und großen Beträgen?“
+                  </div>
+                </details>
+              </div>
+
+              <div class="checklist-card">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="checklist-badge">4</span>
+                  <h3 class="checklist-title">Lagerkosten &amp; Mindestgebühren</h3>
+                </div>
+                <p class="checklist-text">Lagerkosten können prozentual vom Depotwert, als fester Betrag oder in Kombination mit einer Mindestgebühr anfallen. Gerade bei kleinen Depotwerten können feste Mindestgebühren die Rendite überproportional belasten. Achte auch auf das Abrechnungsintervall sowie mögliche zusätzliche Verwaltungs- oder Versicherungskosten.</p>
+                <details class="checklist-details">
+                  <summary class="checklist-summary">
+                    <svg class="chevron-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    <span>Worauf achten?</span>
+                  </summary>
+                  <div class="checklist-question">
+                    „Wie oft werden die Lagerkosten berechnet, auf welcher Bemessungsgrundlage und welche Mindest- oder Zusatzgebühren kommen hinzu?“
+                  </div>
+                </details>
+              </div>
+
+              <div class="checklist-card">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="checklist-badge">5</span>
+                  <h3 class="checklist-title">Physische Auslieferung</h3>
+                </div>
+                <p class="checklist-text">Ein Goldsparplan bedeutet nicht automatisch, dass du dein Gold jederzeit in jeder Stückelung liefern lassen kannst. Prüfe die Mindestmenge, mögliche Stückelungen sowie Form-, Präge-, Versand- und Bearbeitungskosten. Diese Zusatzkosten reduzieren den Betrag, der dir nach einer Auslieferung verbleibt.</p>
+                <details class="checklist-details">
+                  <summary class="checklist-summary">
+                    <svg class="chevron-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    <span>Worauf achten?</span>
+                  </summary>
+                  <div class="checklist-question">
+                    „Ab welcher Goldmenge kann ich ausliefern lassen, welche Stückelungen sind möglich und welche Gesamtkosten entstehen?“
+                  </div>
+                </details>
+              </div>
+
+              <div class="checklist-card">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="checklist-badge">6</span>
+                  <h3 class="checklist-title">Steuerliche Behandlung</h3>
+                </div>
+                <p class="checklist-text">Gewinne aus dem Verkauf von physischem Gold im Privatvermögen können in Deutschland unter bestimmten Voraussetzungen nach einer Haltedauer von mehr als einem Jahr steuerfrei sein. Für Gold-ETCs und andere goldbezogene Produkte gelten nicht automatisch dieselben Regeln. Entscheidend ist die konkrete Produktstruktur und die steuerliche Einordnung.</p>
+                <details class="checklist-details">
+                  <summary class="checklist-summary">
+                    <svg class="chevron-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    <span>Worauf achten?</span>
+                  </summary>
+                  <div class="checklist-question">
+                    „Welches Produkt erwerbe ich steuerlich genau, und welche Regeln gelten für den späteren Verkauf? Bei Unsicherheit sollte steuerlicher Rat eingeholt werden.“
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <!-- RECHTLICHER HINWEIS -->
+          <div class="disclaimer-card no-print">
+            <h2 class="disclaimer-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--amber-600)">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              Rechtlicher Hinweis &amp; Transparenzerklärung
+            </h2>
+            <p class="disclaimer-body">
+              Dieser Rechner dient ausschließlich der allgemeinen Information und Simulation. Die Ergebnisse basieren auf den eingegebenen Parametern und den angenommenen Werten zur zukünftigen Goldpreisentwicklung. Sie stellen keine Prognose dar und können von tatsächlichen Entwicklungen und individuellen Vertragsbedingungen abweichen.
+            </p>
+            <p class="disclaimer-body">
+              Der Rechner ersetzt keine Anlage-, Steuer- oder Rechtsberatung. Alle Berechnungen erfolgen ohne Gewähr. Prüfe vor einem Vertragsabschluss die konkreten Konditionen des jeweiligen Anbieters.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="site-footer no-print">
+      <div class="container footer-flex">
+        <div>
+          &copy; 2026 Gold-Sparplan Rechner &middot; Privates, kostenloses Informationsprojekt
+        </div>
+        <nav class="footer-links" aria-label="Rechtliche Informationen">
+          <a href="/impressum.html" class="footer-link">Impressum</a>
+          <span class="footer-sep" aria-hidden="true">&middot;</span>
+          <a href="/datenschutz.html" class="footer-link">Datenschutzerklärung</a>
+        </nav>
+      </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="/calculator.js"></script>
+    <script>
+      // Tooltip-Interaktion für Touch- und Klick-Geräte
+      document.addEventListener("click", function(e) {
+        var btn = e.target.closest(".info-icon-btn");
+        if (btn) {
+          e.preventDefault();
+          var wrap = btn.closest(".info-tooltip-wrap");
+          var wasActive = wrap && wrap.classList.contains("active");
+          document.querySelectorAll(".info-tooltip-wrap.active").forEach(function(w) {
+            w.classList.remove("active");
+          });
+          if (wrap && !wasActive) wrap.classList.add("active");
+        } else if (!e.target.closest(".info-tooltip-wrap")) {
+          document.querySelectorAll(".info-tooltip-wrap.active").forEach(function(w) {
+            w.classList.remove("active");
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
