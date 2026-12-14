@@ -1566,62 +1566,219 @@ function exportReportPDF() {
   if (!simResults) return;
   const jsPDF = window.jspdf ? window.jspdf.jsPDF : window.jsPDF;
   if (!jsPDF) { alert("jsPDF wird geladen, bitte in einem Moment erneut versuchen."); return; }
-  
+
   const doc = new jsPDF("p", "pt", "a4");
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const marginX = 36;
+  const contentWidth = pageWidth - marginX * 2;
 
-  doc.setFillColor(15, 23, 42);
-  doc.rect(0, 0, 595, 80, "F");
+  const { month: startMonth, year: startYear, monthName: startMonthName } = getStartDate();
+  const endTotalMonths = (startYear * 12 + (startMonth - 1)) + (years * 12) - 1;
+  const endYear = Math.floor(endTotalMonths / 12);
+  const endMonth = (endTotalMonths % 12) + 1;
+  const endMonthName = MONTH_NAMES_GERMAN[endMonth - 1] || "Dezember";
 
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(20);
-  doc.text("Gold-Sparplan Rechner mit Kosten", 40, 48);
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8.5);
+  const oneTimeVal = Number(document.getElementById("param-one-time")?.value || 0);
   const totalPaidStr = simResults.totalPaid.toLocaleString("de-DE") + " €";
   const growthStr = growth.toFixed(1).replace(".", ",") + " % p.a.";
-  const { monthName: startMonthName, year: startYear } = getStartDate();
-  doc.text(`Anlage: Gold 999,9 | Start: ${startMonthName} ${startYear} | Dauer: ${years} Jahre | Gesamteinzahlung: ${totalPaidStr} | Angenommene jährliche Goldpreisentwicklung: ${growthStr}`, 40, 65);
+  const paymentModeLabel = (paymentMode === "anfang") ? "Monatsanfang (früher Kauf)" : "Monatsende (späterer Kauf)";
+  const interestIntervalLabel = (interestInterval === "monthly") ? "Monatlich anteiliger Wertzuwachs" : "Jährlicher Wertzuwachs";
+  const spotPriceStr = formatPriceVal(simResults.spotPrice);
+  const createdStr = new Date().toLocaleDateString("de-DE");
 
-  let y = 110;
-  doc.setTextColor(15, 23, 42);
-  doc.setFontSize(13);
+  // Header-Banner
+  doc.setFillColor(15, 23, 42);
+  doc.rect(0, 0, pageWidth, 64, "F");
+
+  // 1. Überschrift
+  doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
-  doc.text("Ergebnis-Übersicht der 2 Modelle", 40, y);
-  y += 20;
+  doc.setFontSize(17);
+  doc.text("Gold-Sparplan Rechner mit Kosten", marginX, 28);
+
+  // 2. Überschrift: Beispielberechnung
+  doc.setTextColor(234, 179, 8);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(12);
+  doc.text("Beispielberechnung", marginX, 48);
+
+  // Erstellungsdatum rechts im Header
+  doc.setTextColor(203, 213, 225);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.5);
+  doc.text(`Stand: ${createdStr}`, pageWidth - marginX, 48, { align: "right" });
+
+  let y = 88;
+
+  // Abschnitt 1: Allgemeine Konditionen (Grunddaten)
+  doc.setTextColor(15, 23, 42);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10.5);
+  doc.text("1. Allgemeine Konditionen", marginX, y);
+  y += 10;
+
+  const generalBody = [
+    ["Anlage / Edelmetall", `${simResults.metalName} 999,9`, "Aktueller Referenzkurs", spotPriceStr],
+    ["Monatliche Sparrate", `${amount.toLocaleString("de-DE")} € / Monat`, "Einmalige Sonderzahlung", `${oneTimeVal.toLocaleString("de-DE")} €`],
+    ["Laufzeit des Sparplans", `${years} ${years === 1 ? "Jahr" : "Jahre"} (${years * 12} Monate)`, "Zeitraum", `${startMonthName} ${startYear} bis ${endMonthName} ${endYear}`],
+    ["Eingezahltes Geld gesamt", totalPaidStr, "Angenommene Wertsteigerung", growthStr],
+    ["Zeitpunkt Einzahlung", paymentModeLabel, "Wertzuwachs-Berechnung", interestIntervalLabel]
+  ];
+
+  if (typeof doc.autoTable === "function") {
+    doc.autoTable({
+      startY: y,
+      body: generalBody,
+      theme: "grid",
+      styles: { fontSize: 7.5, cellPadding: 2.8, font: "helvetica", textColor: [30, 41, 59], lineColor: [226, 232, 240], lineWidth: 0.5 },
+      columnStyles: {
+        0: { fontStyle: "bold", fillColor: [248, 250, 252], cellWidth: 112 },
+        1: { cellWidth: (contentWidth - 224) / 2 },
+        2: { fontStyle: "bold", fillColor: [248, 250, 252], cellWidth: 112 },
+        3: { cellWidth: (contentWidth - 224) / 2 }
+      },
+      margin: { left: marginX, right: marginX }
+    });
+    y = doc.lastAutoTable.finalY + 22;
+  } else {
+    y += 100;
+  }
+
+  // Abschnitt 2: Gebühren-Parameter im Vergleich
+  doc.setTextColor(15, 23, 42);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10.5);
+  doc.text("2. Gebühren-Parameter im Vergleich", marginX, y);
+  y += 10;
+
+  const intervalLabelDe = (iv) => {
+    if (iv === "monthly") return "monatlich";
+    if (iv === "quarterly") return "quartalsweise";
+    return "jährlich";
+  };
+
+  const formatRatePct = (val) => {
+    const n = Number(val || 0);
+    const trimmed = n.toFixed(4).replace(/0+$/, "");
+    const parts = trimmed.split(".");
+    const dec = (parts[1] || "").padEnd(2, "0");
+    return `${parts[0]},${dec} %`;
+  };
+
+  const getModelFeeSummary = (slot) => {
+    const setupType = document.getElementById(`s${slot}-setup-type`)?.value || "fixed";
+    const setupFixed = Number(document.getElementById(`s${slot}-setup-fixed`)?.value || 0);
+    const setupPct = Number(document.getElementById(`s${slot}-setup`)?.value || 0);
+    const setupEuro = simResults[`s${slot}`].setupCost || 0;
+
+    const setupText = (setupType === "percent")
+      ? `Prozentual: ${setupPct.toFixed(1).replace(".", ",")} % (${formatEuro(setupEuro)})`
+      : `Fester Betrag: ${setupFixed.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+
+    const splitFee = Number(document.getElementById(`s${slot}-split-fee`)?.value ?? 80);
+    const splitGold = Number(document.getElementById(`s${slot}-split-gold`)?.value ?? 20);
+    const splitText = (setupEuro > 0)
+      ? `${splitFee.toLocaleString("de-DE")} % Gebühr / ${splitGold.toLocaleString("de-DE")} % Goldkauf`
+      : `${splitFee.toLocaleString("de-DE")} % / ${splitGold.toLocaleString("de-DE")} % (bei 0 € inaktiv)`;
+
+    const buyPct = Number(document.getElementById(`s${slot}-buy`)?.value || 0);
+    const sellPct = Number(document.getElementById(`s${slot}-sell`)?.value || 0);
+
+    const cfg = getStorageConfig(slot);
+    const storageText = `${formatRatePct(cfg.storageRate)} (${intervalLabelDe(cfg.storageRateInterval)})`;
+    const minStorageText = `${Number(cfg.minStorageAmount || 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € (${intervalLabelDe(cfg.minStorageInterval)})`;
+    const billingModeText = (cfg.storageMode === "gold")
+      ? "Vom Goldbestand abziehen"
+      : "Zusätzlich abrechnen (am Ende)";
+
+    return {
+      setupText,
+      splitText,
+      buyText: `${buyPct.toFixed(2).replace(".", ",")} %`,
+      sellText: `${sellPct.toFixed(2).replace(".", ",")} %`,
+      storageText,
+      minStorageText,
+      billingModeText
+    };
+  };
+
+  const p1 = getModelFeeSummary(1);
+  const p2 = getModelFeeSummary(2);
+
+  const feeParamsBody = [
+    ["Einmalige Abschlussgebühr", p1.setupText, p2.setupText],
+    ["Ratenaufteilung (Gebühr / Goldkauf)", p1.splitText, p2.splitText],
+    ["Einkaufsaufschlag (Aufgeld)", p1.buyText, p2.buyText],
+    ["Verkaufsabschlag", p1.sellText, p2.sellText],
+    ["Lagerkosten (Intervall)", p1.storageText, p2.storageText],
+    ["Mindestlagerkosten (Intervall)", p1.minStorageText, p2.minStorageText],
+    ["Verrechnung der Lagerkosten", p1.billingModeText, p2.billingModeText]
+  ];
+
+  if (typeof doc.autoTable === "function") {
+    doc.autoTable({
+      startY: y,
+      head: [["Gebühren-Parameter", "Modell 1", "Modell 2"]],
+      body: feeParamsBody,
+      theme: "grid",
+      styles: { fontSize: 7.5, cellPadding: 2.8, font: "helvetica", textColor: [30, 41, 59], lineColor: [226, 232, 240], lineWidth: 0.5 },
+      headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: "bold" },
+      columnStyles: {
+        0: { fontStyle: "bold", cellWidth: 168 },
+        1: { cellWidth: (contentWidth - 168) / 2 },
+        2: { cellWidth: (contentWidth - 168) / 2 }
+      },
+      margin: { left: marginX, right: marginX }
+    });
+    y = doc.lastAutoTable.finalY + 22;
+  } else {
+    y += 140;
+  }
+
+  // Abschnitt 3: Ergebnisse in der bisherigen Form (Übersichtskarten + Vergleichstabelle)
+  if (y > pageHeight - 280) {
+    doc.addPage();
+    y = 40;
+  }
+
+  doc.setTextColor(15, 23, 42);
+  doc.setFontSize(11.5);
+  doc.setFont("helvetica", "bold");
+  doc.text("Ergebnis-Übersicht der 2 Modelle", marginX, y);
+  y += 14;
 
   const cols = [simResults.s1, simResults.s2];
-  const colWidth = 245;
-  const colGap = 25;
-  const startX = 40;
+  const colGap = 20;
+  const colWidth = (contentWidth - colGap) / 2;
+  const cardHeight = 92;
 
   cols.forEach((s, idx) => {
-    const x = startX + idx * (colWidth + colGap);
+    const x = marginX + idx * (colWidth + colGap);
     doc.setFillColor(248, 250, 252);
-    doc.roundedRect(x, y, colWidth, 110, 4, 4, "F");
+    doc.roundedRect(x, y, colWidth, cardHeight, 4, 4, "F");
     doc.setDrawColor(226, 232, 240);
-    doc.roundedRect(x, y, colWidth, 110, 4, 4, "S");
+    doc.roundedRect(x, y, colWidth, cardHeight, 4, 4, "S");
 
     doc.setTextColor(15, 23, 42);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10);
-    doc.text(s.name, x + 12, y + 20);
+    doc.text(s.name, x + 12, y + 17);
 
-    doc.setFontSize(15);
+    doc.setFontSize(14);
     doc.setTextColor(217, 119, 6);
-    doc.text(Math.round(s.fontVal).toLocaleString("de-DE") + " €", x + 12, y + 42);
+    doc.text(Math.round(s.fontVal).toLocaleString("de-DE") + " €", x + 12, y + 36);
 
     doc.setFontSize(8.5);
     doc.setTextColor(51, 65, 85);
     doc.setFont("helvetica", "normal");
     const sign = s.profit >= 0 ? "+" : "";
-    doc.text(`Gewinn: ${sign}${Math.round(s.profit).toLocaleString("de-DE")} €`, x + 12, y + 60);
-    doc.text(`Rendite: ${s.pct.toFixed(1)}% (${s.irr.toFixed(2)}% p.a.)`, x + 12, y + 74);
-    doc.text(`Goldmenge: ${s.weight.toFixed(3)} g`, x + 12, y + 88);
+    doc.text(`Gewinn: ${sign}${Math.round(s.profit).toLocaleString("de-DE")} €`, x + 12, y + 53);
+    doc.text(`Rendite: ${s.pct.toFixed(1)}% (${s.irr.toFixed(2)}% p.a.)`, x + 12, y + 66);
+    doc.text(`Goldmenge: ${s.weight.toFixed(3)} g`, x + 12, y + 79);
   });
 
-  y += 130;
+  y += cardHeight + 12;
 
   const tableBody = [
     ["Jährliche Rendite (IRR)", simResults.s1.irr.toFixed(2) + "% p.a.", simResults.s2.irr.toFixed(2) + "% p.a."],
@@ -1642,11 +1799,24 @@ function exportReportPDF() {
       head: [["Vergleichs-Kategorie", simResults.s1.name, simResults.s2.name]],
       body: tableBody,
       theme: "grid",
-      styles: { fontSize: 8, cellPadding: 3.5, font: "helvetica" },
+      styles: { fontSize: 7.8, cellPadding: 3, font: "helvetica", textColor: [30, 41, 59], lineColor: [226, 232, 240], lineWidth: 0.5 },
       headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: "bold" },
-      margin: { left: 40, right: 40 }
+      columnStyles: {
+        0: { cellWidth: 195 },
+        1: { cellWidth: (contentWidth - 195) / 2 },
+        2: { cellWidth: (contentWidth - 195) / 2 }
+      },
+      margin: { left: marginX, right: marginX }
     });
   }
+
+  // Dezenter Hinweis am Seitenende
+  const totalPages = doc.internal.getNumberOfPages();
+  doc.setPage(totalPages);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(7.5);
+  doc.setTextColor(100, 116, 139);
+  doc.text("Hinweis: Unverbindliche Beispielrechnung auf Basis der eingegebenen Konditionen. Keine Anlage-, Steuer- oder Rechtsberatung.", marginX, pageHeight - 20);
 
   const dateStr = new Date().toISOString().slice(0, 10);
   doc.save(`Gold_Sparplan_Vergleich_${dateStr}.pdf`);
